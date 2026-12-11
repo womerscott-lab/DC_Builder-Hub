@@ -1,0 +1,80 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.0176,
+          38.8786
+        ]
+      },
+      "properties": {
+        "ProjectID": "Southwest Town Center Parks renovation",
+        "Project_Status": "Construction",
+        "Ward": "Ward 6",
+        "Project_Group": "4th and I Streets SW",
+        "cost": "$6 million current budget",
+        "current": "DGS lists construction from spring 2026 through spring 2027.",
+        "update": "Councilmember Charles Allen’s November 14 newsletter reported a temporary closure on 4th Street SW for construction. The project renovates two parks near 4th and I Streets SW.",
+        "URL": "https://dgs.dc.gov/page/southwest-town-center-parks",
+        "newsletter": "https://www.charlesallenward6.com/ward_6_update_november_14_2026",
+        "milestones": [
+          {
+            "through": "2027-06-30",
+            "period": "Spring 2027",
+            "title": "Anticipated completion"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.9719,
+          38.8898
+        ]
+      },
+      "properties": {
+        "ProjectID": "RFK Campus public infrastructure",
+        "Project_Status": "Planning",
+        "Ward": "Ward 7",
+        "Project_Group": "RFK Campus",
+        "current": "The campus master plan guides future public spaces and infrastructure. A date for the campus-wide improvements was not verified.",
+        "update": "The Mayor’s November 25 newsletter highlighted progress at RFK. Councilmember Charles Allen’s November 14 update reports the Council passed the campus master plan and amended it to preserve the possibility of future rail extensions.",
+        "URL": "https://mayor.dc.gov/release/mayor-bowser-releases-draft-master-plan-guide-transformation-rfk-campus",
+        "reference": "https://www.charlesallenward6.com/ward_6_update_november_14_2026",
+        "newsletter": "https://content.govdelivery.com/accounts/DCWASH/bulletins/433c85f"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.98479,
+          38.900196
+        ]
+      },
+      "properties": {
+        "ProjectID": "H Street NE lead service line work",
+        "Project_Status": "Permitted",
+        "Ward": "Ward 6",
+        "Project_Group": "1400 block of H Street NE",
+        "URL": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DDOT/TOPS/MapServer/0/query?where=PermitNumber+%3D+%27PA490214-R1%27&outFields=PermitNumber%2CStatusDescription%2CIssueDate%2CEffectiveDate%2CExpirationDate%2CTypeDetailNames&returnGeometry=false&f=pjson",
+        "current": "DDOT lists permit PA490214-R1 as effective December 1, 2026 through January 29, 2027. The permit does not provide an on-site work schedule.",
+        "update": "DDOT issued the permit on December 8 for test pits and replacement of existing water service lines under DC Water’s Lead Free DC program. The map pin represents the block.",
+        "milestones": [
+          {
+            "period": "January 2027",
+            "through": "2027-01-29",
+            "title": "Jan 29 · Permit expiration"
+          }
+        ]
+      }
+    }
+  ]
+}

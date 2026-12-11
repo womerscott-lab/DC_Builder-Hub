@@ -3,7 +3,14 @@
     "current": "DDOT lists anticipated completion in spring 2028.",
     "update": "The rehabilitation project page publishes phase information and construction notices.",
     "cost": "$130 million estimated in one DDOT ProTrack record for the bridge. The current total and actual spending were not verified.",
-    "reference": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Plans_Projects_Study_WebMercator/MapServer/138"
+    "reference": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Plans_Projects_Study_WebMercator/MapServer/138",
+    "milestones": [
+      {
+        "through": "2028-06-30",
+        "period": "Spring 2028",
+        "title": "Anticipated completion"
+      }
+    ]
   },
   "I-395 HOV Rehabilitation": {
     "current": "DDOT lists anticipated completion in winter 2026.",
@@ -15,10 +22,45 @@
   },
   "Connecticut Avenue Streetscape and Deckover": {
     "current": "DDOT’s timeline lists construction beginning in summer 2025, with completion in 2027.",
-    "update": "The project covers the area around Connecticut Avenue and the Dupont Circle underpass."
+    "update": "The project covers the area around Connecticut Avenue and the Dupont Circle underpass.",
+    "milestones": [
+      {
+        "through": "2027-12-31",
+        "period": "2027",
+        "title": "Targeted completion"
+      }
+    ]
   },
   "Pennsylvania and Potomac Avenues SE Intersection Project": {
     "current": "The published timeline lists a February 2025 construction start and anticipated completion in December 2026.",
-    "update": "DDOT’s project page provides construction updates for the redesigned intersection."
+    "update": "DDOT’s project page provides construction updates for the redesigned intersection.",
+    "milestones": [
+      {
+        "through": "2026-12-31",
+        "period": "December 2026",
+        "title": "Anticipated completion"
+      }
+    ]
+  },
+  "H Street NE Bridge Rehabilitation": {
+    "current": "DDOT lists an anticipated construction contract award in the first quarter of 2027 and project completion in 2033.",
+    "update": "DDOT’s bridge schedule lists a design contract target for the fourth quarter of 2026. The bridge project is separate from roadway resurfacing at 3rd and 4th Streets NE.",
+    "milestones": [
+      {
+        "through": "2026-12-31",
+        "period": "Oct–Dec 2026",
+        "title": "Anticipated design contract"
+      },
+      {
+        "through": "2027-03-31",
+        "period": "Jan–Mar 2027",
+        "title": "Anticipated construction contract award"
+      },
+      {
+        "through": "2033-12-31",
+        "period": "2033",
+        "title": "Targeted project completion"
+      }
+    ]
   }
 }

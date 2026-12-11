@@ -19,7 +19,24 @@
         "current": "Final design is scheduled to start in summer 2027. Construction is planned from summer 2028 through spring 2030.",
         "update": "WMATA’s November 25, 2026 update says preliminary design began in August 2026. The station expansion aims to improve capacity and accessibility.",
         "url": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-.html",
-        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
+        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf",
+        "milestones": [
+          {
+            "through": "2027-09-30",
+            "period": "Jul–Sep 2027",
+            "title": "Scheduled start of final design"
+          },
+          {
+            "through": "2028-09-30",
+            "period": "Jul–Sep 2028",
+            "title": "Planned construction start"
+          },
+          {
+            "through": "2030-06-30",
+            "period": "Apr–Jun 2030",
+            "title": "Targeted construction completion"
+          }
+        ]
       }
     },
     {
@@ -37,9 +54,52 @@
         "Project_Group": "H Street NE and Benning Road NE",
         "cost": "$5 million appropriated for Phase 1 preliminary design. The published schedule calls for identifying final design and construction funding in spring 2027.",
         "current": "Preferred concept and preliminary design in winter 2027, with construction planned from summer 2028 through spring 2030.",
-        "update": "WMATA’s December 1, 2026 update invites feedback on the proposed concepts through December 18.",
+        "update": "WMATA invites feedback through December 18, 2026. Councilmember Charles Allen’s November 28 newsletter explains the proposal for dedicated bus lanes along H Street NE and Benning Road NE.",
         "url": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-/gold-line-bus-rapid-transit.html",
-        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
+        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf",
+        "newsletter": "https://www.charlesallenward6.com/ward_6_update_november_28_2026",
+        "milestones": [
+          {
+            "through": "2026-12-18",
+            "period": "December 2026",
+            "title": "Dec 18 · Public feedback deadline"
+          },
+          {
+            "through": "2027-03-31",
+            "period": "Jan–Mar 2027",
+            "title": "Select a preferred concept and finish preliminary design"
+          },
+          {
+            "through": "2027-04-30",
+            "period": "April 2027",
+            "title": "Identify final design and construction funding"
+          },
+          {
+            "through": "2027-05-31",
+            "period": "May 2027",
+            "title": "Begin design-build procurement"
+          },
+          {
+            "through": "2028-03-31",
+            "period": "Jan–Mar 2028",
+            "title": "Begin final design"
+          },
+          {
+            "through": "2028-09-30",
+            "period": "Jul–Sep 2028",
+            "title": "Begin construction"
+          },
+          {
+            "through": "2030-06-30",
+            "period": "Apr–Jun 2030",
+            "title": "Targeted construction completion"
+          },
+          {
+            "through": "2030-09-30",
+            "period": "Jul–Sep 2030",
+            "title": "Targeted start of bus service"
+          }
+        ]
       }
     },
     {
@@ -60,7 +120,14 @@
         "current": "WMATA continues to list expected completion in 2027.",
         "update": "Demolition began in 2023. The new garage is designed to house Metro’s first all zero-emission bus fleet.",
         "url": "https://www.wmata.com/initiatives/plans-and-projects/northern-bus-garage.html",
-        "reference": "https://www.wmata.com/news/northern-bus-garage-groundbreaking.html"
+        "reference": "https://www.wmata.com/news/northern-bus-garage-groundbreaking.html",
+        "milestones": [
+          {
+            "through": "2027-12-31",
+            "period": "2027",
+            "title": "Anticipated completion"
+          }
+        ]
       }
     },
     {

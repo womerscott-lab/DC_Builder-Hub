@@ -7,6 +7,10 @@ const source = {
   pavement: 'https://pavedc.ddot.dc.gov/',
   metro: 'https://www.wmata.com/initiatives/plans-and-projects.html'
 };
+const newsletters = {
+  council: 'https://www.charlesallenward6.com/newsroom',
+  mayor: 'https://mayor.dc.gov/newsroom?field_release_type_tid=13'
+};
 const gis = 'https://maps2.dcgis.dc.gov/dcgis/rest/services/';
 const capitalApi = 'https://services.arcgis.com/neT9SoYxizqTHZPH/arcgis/rest/services/Public_view_of_All_Projects/FeatureServer/0/query';
 const pavementApi = gis + 'DDOT/PTP/FeatureServer/3/query';
@@ -14,10 +18,12 @@ const requestsApi = gis + 'DCGIS_DATA/ServiceRequests/FeatureServer/';
 const views = {
   capital: ['Capital projects', '▦', 'Explore DDOT transportation projects by location and phase.'],
   requests: ['311 requests', '◉', 'See 30 days of service requests across DC. Select a ward or zoom in to see individual records.'],
-  pavement: ['Pavement repairs', '≋', 'See roadway segments in DDOT’s published 2026 PaveDC plan by estimated or actual completion month.'],
-  metro: ['Metro', '▣', 'Explore selected WMATA capital improvements in the District.']
+  pavement: ['Pavement repairs', '≋', 'See roadway segments in DDOT’s 2026 PaveDC plan by work month.'],
+  metro: ['Metro', '▣', 'Explore selected WMATA capital improvements in the District.'],
+  upcoming: ['Upcoming work', '◷', 'See published capital, paving, and Metro milestones on one timeline. Fiscal-year plans are estimates.']
 };
-const colors = {Construction:'#10634f', Design:'#35649a', Planning:'#885e19', Paused:'#a14537', Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Estimated:'#885e19', Other:'#626d77', Metro:'#694895'};
+const colors = {Construction:'#10634f', Design:'#35649a', Planning:'#885e19', Paused:'#a14537', Permitted:'#246c79', Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Underway:'#a14537', Estimated:'#885e19', Other:'#626d77', Metro:'#694895'};
+const timelineColors = {capital:colors.Construction, pavement:colors.Estimated, metro:colors.Metro};
 const map = L.map('map', {scrollWheelZoom:false, zoomSnap:0.5, minZoom:10, maxZoom:18});
 const dc = [[38.791,-77.129],[38.998,-76.900]];
 const basemapSource = 'https://opendata.dc.gov/';
@@ -33,7 +39,7 @@ const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
 let features = [], visible = [], wardFeatures = [], requestStats = [], detailByName = {}, snapshot = false;
 let streetLabels = [];
-const filters = {text:'', status:'', ward:'', month:'all'};
+const filters = {text:'', status:'', ward:'', month:'all', period:''};
 const now = new Date();
 const monthKey = value => value ? new Date(value).toISOString().slice(0,7) : '';
 const date = value => value ? new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value)) : '';
@@ -113,20 +119,35 @@ const geo = (url, params) => query(url,{f:'geojson',outSR:4326,...params});
 const prop = f => f.properties;
 const wardName = value => value && (/^\d+$/.test(value) ? 'Ward '+value : value);
 const wardMatch = (value, wanted) => !wanted || (String(value).match(/\d+/g)||[]).includes(wanted);
+const recordView = f => prop(f).timeline?.kind || view;
+const pavementDate = p => p.ActualCompletionDate || p.ActualStartDate || p.EstimatedCompletionDate || p.EstimatedStartDate;
+const streetName = value => String(value || '').toLowerCase()
+  .replace(/\b(st|ave|rd|blvd|pl)\b/g, word => ({st:'street',ave:'avenue',rd:'road',blvd:'boulevard',pl:'place'}[word]))
+  .replace(/\b[a-z]/g, letter => letter.toUpperCase())
+  .replace(/\b(N[ew]|S[ew])\b/g, quadrant => quadrant.toUpperCase());
+const searchText = value => String(value || '').toLowerCase().replace(/\bst\b/g,'street').replace(/[^a-z0-9]+/g,' ').trim();
+function pavingLocation(p) {
+  return [streetName(p.FromStreet), streetName(p.ToStreet)].filter(Boolean).join(' to ') || wardName(p.Ward);
+}
 function name(f) {
-  const p = prop(f);
-  return view==='capital' ? p.ProjectID : view==='requests' ? p.SERVICECODEDESCRIPTION || 'Service request' : view==='pavement' ? p.RouteName || p.ProjectName : p.name;
+  const p = prop(f), kind=recordView(f);
+  return kind==='capital' ? p.ProjectID : kind==='requests' ? p.SERVICECODEDESCRIPTION || 'Service request' : kind==='pavement' ? streetName(p.RouteName) || p.ProjectName : p.name;
 }
 function status(f) {
   const p = prop(f);
-  if (view==='pavement') return p.ActualCompletionDate ? 'Completed' : p.EstimatedCompletionDate || p.EstimatedStartDate ? 'Estimated' : 'Undated';
+  if (recordView(f)==='pavement') {
+    if (p.ActualCompletionDate) return 'Completed';
+    if (p.ActualStartDate) return 'Underway';
+    return p.EstimatedCompletionDate || p.EstimatedStartDate ? 'Estimated' : 'Undated';
+  }
   return (p.Project_Status || p.SERVICEORDERSTATUS || p.status || 'Unspecified');
 }
-function color(f) { return view==='metro' ? colors.Metro : colors[status(f)] || colors.Other; }
+function color(f) { return view==='upcoming' ? timelineColors[recordView(f)] : view==='metro' ? colors.Metro : colors[status(f)] || colors.Other; }
 function subtitle(f) {
-  const p = prop(f);
-  if (view==='requests') return [p.STREETADDRESS, date(p.ADDDATE)].filter(Boolean).join(' · ');
-  if (view==='pavement') return [p.FromStreet && p.ToStreet ? p.FromStreet+' to '+p.ToStreet : wardName(p.Ward),date(p.ActualCompletionDate || p.EstimatedCompletionDate || p.EstimatedStartDate)].filter(Boolean).join(' · ');
+  const p = prop(f), kind=recordView(f);
+  if (kind==='requests') return [p.STREETADDRESS, date(p.ADDDATE)].filter(Boolean).join(' · ');
+  if (kind==='pavement') return [pavingLocation(p), p.timeline?.title || date(pavementDate(p))].filter(Boolean).join(' · ');
+  if (p.timeline) return [p.timeline.title, wardName(p.Ward), p.Project_Group].filter(Boolean).join(' · ');
   return [wardName(p.Ward),p.Project_Group].filter(Boolean).join(' · ');
 }
 function reset() { map.fitBounds(dc,{padding:[10,10],animate:false}); }
@@ -152,7 +173,8 @@ function showSources() {
   showDialog('<h2>Coverage and sources</h2><ul>'+
     '<li>'+link(source.capital,'DDOT Projects and Programs')+' supplies public transportation project boundaries and phases. Costs, schedule milestones, and documented delays appear where verified on agency pages. This inventory covers the DDOT map feed.</li>'+
     '<li>'+link(source.requests,'DC Open Data 311')+' supplies recent public requests and resolution dates. Counts include unmapped records. Individual results show the newest 500 matches within the selected area.</li>'+
-    '<li>'+link(source.pavement,'DDOT PaveDC')+' supplies the 2026 roadway plan. The monthly filter uses actual completion, then estimated completion, then estimated start when a completion date is missing. The plan can contain dates outside 2026.</li>'+
+    '<li>'+link(source.pavement,'DDOT PaveDC')+' supplies roadway plans. The Pavement repairs month uses actual completion or start when available and estimated dates otherwise.</li>'+
+    '<li>The upcoming timeline combines published agency milestones and future paving plans. It includes leads from '+link(newsletters.council,'Ward 6 Council updates')+' and '+link(newsletters.mayor,'the Mayor’s newsletter archive')+'. The linked project sources give the latest published schedule.</li>'+
     '<li>'+link(source.metro,'WMATA Plans and Projects')+' and program pages supply selected DC Metro investments. Metro notes are a December 2026 snapshot.</li></ul>'+
     '<p>Capital and pavement refresh from agency feeds when a view opens, with a December 2026 snapshot available if a feed fails. Project boundaries and Metro pins are approximate.</p>');
 }
@@ -167,21 +189,33 @@ function makeFilters() {
   const wards = Array.from({length:8},(_,i)=>[String(i+1),'Ward '+(i+1)]);
   const search = '<input type="search" id="search" aria-label="Search '+views[view][0]+'" value="'+safe(filters.text)+'" placeholder="'+(view==='requests'?'Search loaded requests':'Search '+views[view][0].toLowerCase())+'">';
   let second = '';
-  if (view==='capital') second = '<select id="phase" aria-label="Project phase">'+options(['Construction','Design','Planning','Paused','Unspecified'].map(s=>[s,s]),'All phases',filters.status)+'</select>';
+  if (view==='capital') second = '<select id="phase" aria-label="Project phase">'+options(['Construction','Design','Planning','Permitted','Paused','Unspecified'].map(s=>[s,s]),'All phases',filters.status)+'</select>';
   if (view==='requests') second = '<select id="phase" aria-label="Request status">'+options([['Open','Open'],['Closed','Closed'],['other','Other statuses']],'All statuses',filters.status)+'</select>';
   if (view==='pavement') {
     const months = new Set(Array.from({length:12},(_,i)=>'2026-'+String(i+1).padStart(2,'0')));
     features.forEach(f => {
-      const p = prop(f), key = monthKey(p.ActualCompletionDate || p.EstimatedCompletionDate || p.EstimatedStartDate);
+      const key = monthKey(pavementDate(prop(f)));
       if (key) months.add(key);
     });
     second = '<select id="month" aria-label="Paving month">'+[['all','All plan segments'],...[...months].sort().map(m=>[m,new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))]),['undated','No published month']].map(([v,l])=>'<option value="'+v+'"'+(v===filters.month?' selected':'')+'>'+l+'</option>').join('')+'</select>';
+  }
+  if (view==='upcoming') {
+    const periods = [...new Set(features.map(f=>prop(f).timeline.period))];
+    second = '<select id="period" aria-label="Timeline period">'+options(periods.map(period=>[period,period]),'All periods',filters.period)+'</select>';
   }
   $('filters').innerHTML = search+'<div class="controls">'+(view==='metro'?'':'<select id="ward" aria-label="Ward">'+options(wards,'All wards',filters.ward)+'</select>')+second+'</div>';
   $('search').oninput = event => { filters.text=event.target.value; page=60; redraw(); };
   if ($('phase')) $('phase').onchange = event => { filters.status=event.target.value; page=60; view==='requests' ? loadRequests() : redraw(); };
   if ($('month')) $('month').onchange = event => { filters.month=event.target.value; page=60; redraw(); };
+  if ($('period')) $('period').onchange = event => setPeriod(event.target.value);
   if ($('ward')) $('ward').onchange = event => setWard(event.target.value);
+}
+function setPeriod(period) {
+  filters.period=period;
+  $('period').value=period;
+  $('list').scrollTop=0;
+  page=60;
+  redraw();
 }
 function setWard(value) {
   filters.ward=value;
@@ -194,21 +228,24 @@ function setWard(value) {
   else redraw();
 }
 function detail(f) {
-  const p = prop(f);
-  const additional = view==='capital' ? detailByName[p.ProjectID] || {} : p;
+  const p = prop(f), kind=recordView(f);
+  const additional = kind==='capital' ? {...p,...detailByName[p.ProjectID]} : p;
   const unpublished = 'Not published in the records shown here';
   let fields, url;
-  if (view==='capital' || view==='metro') {
-    fields = [['Phase',status(f)],['Location',subtitle(f)],['Published cost',additional.cost || unpublished],['Earlier schedule',additional.original || unpublished],['Current schedule',additional.current || unpublished],['Schedule changes or delays',additional.delay || 'No reason documented in the records shown here'],['Latest update',additional.update || (p.EditDate_1 || p.EditDate ? 'Map record edited '+date(Math.max(p.EditDate_1||0,p.EditDate||0)) : unpublished)]];
-    url = additional.url || p.URL || source[view];
-  } else if (view==='requests') {
+  if (kind==='capital' || kind==='metro') {
+    fields = [['Phase',status(f)],['Location',[wardName(p.Ward),p.Project_Group].filter(Boolean).join(' · ')],['Published cost',additional.cost || unpublished],['Earlier schedule',additional.original || unpublished],['Current schedule',additional.current || unpublished],['Schedule changes or delays',additional.delay || 'No reason documented in the records shown here'],['Latest update',additional.update || (p.EditDate_1 || p.EditDate ? 'Map record edited '+date(Math.max(p.EditDate_1||0,p.EditDate||0)) : unpublished)]];
+    url = additional.url || p.URL || source[kind];
+  } else if (kind==='requests') {
     fields = [['Request number',p.SERVICEREQUESTID],['Status',status(f)],['Location',p.STREETADDRESS],['Agency',p.ORGANIZATIONACRONYM],['Reported',date(p.ADDDATE)],['Due',date(p.SERVICEDUEDATE)],['Resolution date',date(p.RESOLUTIONDATE) || 'No resolution date in the feed']];
     url = 'https://311.dc.gov/';
   } else {
-    fields = [['Work',p.ProjectName],['Status',status(f)],['Location',subtitle(f)],['Estimated start',date(p.EstimatedStartDate)],['Estimated completion',date(p.EstimatedCompletionDate)],['Actual completion',date(p.ActualCompletionDate)]];
+    fields = [['Work',p.ProjectName],['Status',status(f)],['Location',pavingLocation(p)],['Estimated start',date(p.EstimatedStartDate)],['Estimated completion',date(p.EstimatedCompletionDate)],['Actual start',date(p.ActualStartDate)],['Actual completion',date(p.ActualCompletionDate)]];
     url = source.pavement;
   }
-  showDialog('<h2>'+safe(name(f))+'</h2><dl>'+fields.map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v || 'Not available')+'</dd>').join('')+'</dl><p>'+link(url,view==='requests'?'Visit DC 311':'Official project or program page')+'</p>'+(additional.reference?'<p>'+link(additional.reference,'Supporting agency record')+'</p>':''));
+  if (p.timeline) fields.unshift(['Timeline',p.timeline.period+' · '+p.timeline.title]);
+  const reference = kind==='pavement' ? pavementApi+'?'+new URLSearchParams({where:'ObjectID='+p.ObjectID,outFields:pavementFields,returnGeometry:'false',f:'pjson'}) : additional.reference;
+  const sourceLabel=kind==='requests' ? 'Visit DC 311' : status(f)==='Permitted' ? 'View DDOT permit record' : 'Official project or program page';
+  showDialog('<h2>'+safe(name(f))+'</h2><dl>'+fields.map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v || 'Not available')+'</dd>').join('')+'</dl><p>'+link(url,sourceLabel)+'</p>'+(reference?'<p>'+link(reference,'Supporting agency record')+'</p>':'')+(additional.newsletter?'<p>'+link(additional.newsletter,'Related newsletter')+'</p>':''));
 }
 function popup(f) {
   const content = document.createElement('div');
@@ -221,8 +258,25 @@ function popup(f) {
   return content;
 }
 function renderList(records, message='') {
-  $('list').innerHTML = records.length ? records.slice(0,page).map((f,i)=>'<button type="button" class="row" data-index="'+i+'"><span class="pill">'+safe(status(f))+'</span><strong>'+safe(name(f))+'</strong><small>'+safe(subtitle(f))+'</small></button>').join('')+(records.length>page?'<button type="button" class="more">Show more</button>':'') : '<div class="empty">'+safe(message || 'No matching records.')+'</div>';
+  const row = (f,i) => '<button type="button" class="row" data-index="'+i+'"><span class="pill">'+safe(view==='upcoming'?views[recordView(f)][0]:status(f))+'</span><strong>'+safe(name(f))+'</strong><small>'+safe(subtitle(f))+'</small></button>';
+  if (records.length && view==='upcoming') {
+    const groups=new Map();
+    records.forEach((f,i)=>{
+      const period=prop(f).timeline.period;
+      if (!groups.has(period)) groups.set(period,[]);
+      groups.get(period).push([f,i]);
+    });
+    const limit=filters.period ? page : 5;
+    $('list').innerHTML=[...groups].map(([period,entries])=>
+      '<section class="timeline-group"><h3>'+safe(period)+'</h3>'+entries.slice(0,limit).map(([f,i])=>row(f,i)).join('')+
+      (entries.length>limit ? (filters.period ? '<button type="button" class="more">Show more</button>' :
+        '<button type="button" class="more" data-period="'+safe(period)+'">See all '+number(entries.length)+' entries</button>') : '')+'</section>').join('');
+  } else {
+    $('list').innerHTML = records.length ? records.slice(0,page).map(row).join('')+(records.length>page?'<button type="button" class="more">Show more</button>':'') : '<div class="empty">'+safe(message || 'No matching records.')+'</div>';
+  }
   $('list').onclick = event => {
+    const period=event.target.closest('[data-period]')?.dataset.period;
+    if (period) { setPeriod(period); $('period').focus(); return; }
     if (event.target.closest('.more')) { page+=60; renderList(records); return; }
     const item=event.target.closest('[data-index]');
     if (!item) return;
@@ -287,13 +341,15 @@ function markerGroup(records) {
 }
 function redraw() {
   layer.clearLayers();
+  const term=searchText(filters.text);
   visible = features.filter(f => {
-    const p=prop(f), term=filters.text.trim().toLowerCase();
-    if (term && ![name(f),subtitle(f),p.SERVICEREQUESTID].some(v=>String(v||'').toLowerCase().includes(term))) return false;
+    const p=prop(f);
+    if (term && ![name(f),subtitle(f),p.SERVICEREQUESTID,p.RouteName].some(v=>(' '+searchText(v)).includes(' '+term))) return false;
     if (!wardMatch(p.Ward || p.WARD,filters.ward)) return false;
     if (filters.status==='other' ? ['Open','Closed'].includes(status(f)) : filters.status && status(f)!==filters.status) return false;
+    if (view==='upcoming' && filters.period && p.timeline.period!==filters.period) return false;
     if (view==='pavement' && filters.month!=='all') {
-      const month=monthKey(p.ActualCompletionDate || p.EstimatedCompletionDate || p.EstimatedStartDate);
+      const month=monthKey(pavementDate(p));
       return filters.month==='undated' ? !month : month===filters.month;
     }
     return true;
@@ -303,18 +359,27 @@ function redraw() {
     renderList([], 'Choose a ward on the map or zoom in to browse individual requests.');
     return;
   }
+  const mapped = view==='upcoming' ? [...new Map(visible.map(f=>{
+    const p=prop(f);
+    return [[recordView(f),p.OBJECTID || p.ObjectID || name(f)].join(':'),f];
+  })).values()] : visible;
   if (view==='pavement') {
     L.geoJSON(visible,{style:f=>({color:color(f),weight:4,opacity:.86}),onEachFeature:(f,line)=>line.bindPopup(()=>popup(f))}).addTo(layer);
-  } else if (view==='capital' && map.getZoom()>=14) {
-    L.geoJSON(visible,{style:f=>({color:color(f),weight:2,fillOpacity:.35}),onEachFeature:(f,shape)=>shape.bindPopup(()=>popup(f))}).addTo(layer);
-  } else markerGroup(visible);
-  const keys = view==='capital' ? ['Construction','Design','Planning','Paused'] : view==='requests' ? ['Closed','Open','Other'] : view==='pavement' ? ['Completed','Estimated','Undated'] : ['Metro'];
-  setLegend(keys.map(key=>[key,colors[key]||colors.Other]));
+  } else if ((view==='capital' || view==='upcoming') && map.getZoom()>=14) {
+    L.geoJSON(mapped,{
+      style:f=>({color:color(f),weight:2,fillOpacity:.35}),
+      pointToLayer:(f,latlng)=>L.circleMarker(latlng,{radius:7,weight:2,color:'white',fillColor:color(f),fillOpacity:1}),
+      onEachFeature:(f,shape)=>shape.bindPopup(()=>popup(f))
+    }).addTo(layer);
+  } else markerGroup(mapped);
+  const keys = view==='capital' ? ['Construction','Design','Planning','Permitted','Paused'] : view==='requests' ? ['Closed','Open','Other'] : view==='pavement' ? ['Completed','Underway','Estimated','Undated'] : ['Metro'];
+  setLegend(view==='upcoming'?Object.entries(timelineColors).map(([kind,value])=>[views[kind][0],value]):keys.map(key=>[key,colors[key]||colors.Other]));
   if (view==='requests') {
     const totalText=features.length>=500?'Newest 500 loaded for this area':number(features.length)+' loaded for this area';
     updateStats(totalText+(filters.text?' · '+number(visible.length)+' match search':''));
   } else {
-    $('summary').textContent=number(visible.length)+(view==='pavement'?' roadway segments':' projects')+(snapshot?' · December 2026 snapshot':'')+(view==='metro'?' · Selected projects':'');
+    const unit=view==='pavement'?' roadway segments':view==='upcoming'?' timeline entries':' projects';
+    $('summary').textContent=number(visible.length)+unit+(snapshot?' · Includes December 2026 snapshot':'')+(view==='metro'?' · Selected projects':'');
   }
   renderList(visible);
 }
@@ -365,17 +430,72 @@ async function loadRequests() {
     renderList([],'The DC 311 feed could not be reached. Switch views and return to try again.');
   }
 }
-const pavingWhere = "ProjectIdentifier = 'PAVING_PLAN_2026' AND ProjectName IN ('Local Roadway Paving Restoration','Federal Aid Pavement Restoration','NHS - Federal Aid Pavement Restoration - NHPP Streets')";
-const pavementFields = 'ObjectID,ProjectName,ProjectStatus,RouteName,FromStreet,ToStreet,EstimatedStartDate,EstimatedCompletionDate,ActualCompletionDate,ActualStartDate,Ward';
-async function livePaving() {
+const roadwayProjects = "ProjectName IN ('Local Roadway Paving Restoration','Federal Aid Pavement Restoration','NHS - Federal Aid Pavement Restoration - NHPP Streets')";
+const pavingWhere = "ProjectIdentifier = 'PAVING_PLAN_2026' AND "+roadwayProjects;
+const pavementFields = 'ObjectID,ProjectName,ProjectStatus,RouteName,FromStreet,ToStreet,EstimatedStartDate,EstimatedCompletionDate,ActualCompletionDate,ActualStartDate,Ward,BudgetYear';
+async function livePaving(where) {
   const records=[];
   for(let offset=0;;offset+=1000) {
-    const data=await geo(pavementApi,{where:pavingWhere,outFields:pavementFields,orderByFields:'ObjectID',resultOffset:offset,resultRecordCount:1000});
+    const data=await geo(pavementApi,{where,outFields:pavementFields,orderByFields:'ObjectID',geometryPrecision:6,resultOffset:offset,resultRecordCount:1000});
     records.push(...data.features);
     if(data.features.length<1000) return records;
   }
 }
-async function switchView(next) {
+async function loadPaving(where, file) {
+  try { return {records:await livePaving(where),fallback:false}; }
+  catch { return {records:(await get(file)).features,fallback:true}; }
+}
+async function loadCapital() {
+  const extras=Promise.all([get('project-notes.json').catch(()=>({})),get('community-projects.json').catch(()=>({features:[]}))]);
+  let records, fallback=false;
+  try {
+    const data=await geo(capitalApi,{where:"(Public_YN IS NULL OR Public_YN <> 'Yes') AND (Project_Status IS NULL OR Project_Status NOT IN ('Previously Completed','Recently Completed'))",outFields:'OBJECTID,ProjectID,URL,Project_Group,Project_Status,Ward,EditDate,EditDate_1',orderByFields:'OBJECTID'});
+    records=data.features;
+  } catch {
+    records=(await get('capital.json')).features;
+    fallback=true;
+  }
+  const [notes,community]=await extras;
+  records.push(...community.features);
+  const rank={Construction:0,Design:1,Planning:2,Paused:3};
+  records.sort((a,b)=>(rank[prop(a).Project_Status]??4)-(rank[prop(b).Project_Status]??4)
+    || Number(Boolean(notes[prop(b).ProjectID]))-Number(Boolean(notes[prop(a).ProjectID]))
+    || String(prop(a).ProjectID).localeCompare(prop(b).ProjectID));
+  return {records,notes,fallback};
+}
+function timelineEntry(f, kind, milestone) {
+  return {...f,properties:{...prop(f),timeline:{kind,...milestone}}};
+}
+async function loadTimeline() {
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const [year,month]=today.split('-').map(Number);
+  const fiscalYear=year+Number(month>=10);
+  const plan=roadwayProjects+' AND BudgetYear >= '+fiscalYear+' AND ActualStartDate IS NULL AND ActualCompletionDate IS NULL AND ProjectStatus = 2';
+  const [capital,metro,paving,wards]=await Promise.all([
+    loadCapital(),get('metro.json'),loadPaving(plan,'future-paving.json'),get('wards.json')
+  ]);
+  const records=[];
+  const unscheduled={period:'Timing to be announced',through:'9999-12-31',title:'No upcoming date published'};
+  const add=(f,kind,milestones)=>{
+    const remaining=(milestones || []).filter(item=>item.through>=today);
+    const phase=prop(f).Project_Status || prop(f).status;
+    if (!remaining.length && ['Planning','Design'].includes(phase)) {
+      remaining.push(unscheduled);
+    }
+    records.push(...remaining.map(item=>timelineEntry(f,kind,item)));
+  };
+  capital.records.forEach(f=>add(f,'capital',prop(f).milestones || capital.notes[prop(f).ProjectID]?.milestones));
+  metro.features.forEach(f=>add(f,'metro',prop(f).milestones));
+  paving.records.filter(f=>prop(f).BudgetYear>=fiscalYear).forEach(f=>{
+    const year=prop(f).BudgetYear;
+    records.push(timelineEntry(f,'pavement',{period:'FY '+year+' paving plan',through:year+'-09-30',title:'Planned roadway work'}));
+  });
+  records.sort((a,b)=>prop(a).timeline.through.localeCompare(prop(b).timeline.through)
+    || prop(a).timeline.period.localeCompare(prop(b).timeline.period)
+    || String(prop(a).RouteName || prop(a).ProjectID || prop(a).name).localeCompare(String(prop(b).RouteName || prop(b).ProjectID || prop(b).name)));
+  return {records,notes:capital.notes,wards:wards.features,fallback:capital.fallback || paving.fallback};
+}
+async function switchView(next, text='') {
   const revision=++transition;
   requestUpdate++;
   view=next;
@@ -383,7 +503,7 @@ async function switchView(next) {
   features=[];
   requestStats=[];
   snapshot=false;
-  Object.assign(filters,{text:'',status:'',ward:'',month:'all'});
+  Object.assign(filters,{text,status:'',ward:'',month:'all',period:''});
   document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
   $('heading').textContent=views[view][0];
   $('description').textContent=views[view][2];
@@ -408,31 +528,22 @@ async function switchView(next) {
       await loadRequests();
       return;
     }
-    let records, fallback=false;
+    let result;
     if (view==='capital') {
-      const extras=get('project-notes.json').catch(()=>({}));
-      try {
-        const data=await geo(capitalApi,{where:"(Public_YN IS NULL OR Public_YN <> 'Yes') AND (Project_Status IS NULL OR Project_Status NOT IN ('Previously Completed','Recently Completed'))",outFields:'OBJECTID,ProjectID,URL,Project_Group,Project_Status,Ward,EditDate,EditDate_1',orderByFields:'OBJECTID'});
-        records=data.features;
-      } catch {
-        records=(await get('capital.json')).features;
-        fallback=true;
-      }
-      detailByName=await extras;
-      records.sort((a,b)=>{
-        const rank={Construction:0,Design:1,Planning:2,Paused:3};
-        return (rank[prop(a).Project_Status]??4)-(rank[prop(b).Project_Status]??4)
-          || Number(Boolean(detailByName[prop(b).ProjectID]))-Number(Boolean(detailByName[prop(a).ProjectID]))
-          || String(prop(a).ProjectID).localeCompare(prop(b).ProjectID);
-      });
+      result=await loadCapital();
     } else if (view==='pavement') {
-      try { records=await livePaving(); }
-      catch { records=(await get('pavement.json')).features; fallback=true; }
-    } else records=(await get('metro.json')).features;
+      result=await loadPaving(pavingWhere,'pavement.json');
+      const recent=f=>prop(f).ActualCompletionDate || prop(f).ActualStartDate || 0;
+      result.records.sort((a,b)=>recent(b)-recent(a));
+    } else if (view==='upcoming') {
+      result=await loadTimeline();
+    } else result={records:(await get('metro.json')).features};
     if (!isCurrent()) return;
-    features=records;
-    snapshot=fallback;
-    if (view==='pavement') makeFilters();
+    features=result.records;
+    snapshot=Boolean(result.fallback);
+    if (result.notes) detailByName=result.notes;
+    if (result.wards) wardFeatures=result.wards;
+    if (view==='pavement' || view==='upcoming') makeFilters();
     redraw();
   } catch {
     if(!isCurrent()) return;
@@ -447,4 +558,6 @@ map.on('moveend',()=>{
     timer=setTimeout(()=>{ if(view==='requests') loadRequests(); },240);
   } else if(features.length) redraw();
 });
-switchView('capital');
+const startingParams=new URLSearchParams(location.search);
+const startingView=startingParams.get('view');
+switchView(Object.prototype.hasOwnProperty.call(views,startingView)?startingView:'capital',startingParams.get('q') || '');

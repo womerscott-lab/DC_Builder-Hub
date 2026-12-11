@@ -15,3 +15,5 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 #map-status{position:absolute;z-index:500;top:54px;right:13px;max-width:calc(100% - 64px);padding:8px 12px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px}
 .street-label{pointer-events:none;display:grid;place-items:center;color:#263831;font:700 12px/1 system-ui,sans-serif;white-space:nowrap}
 .street-label span{display:block;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
+.timeline-group h3{position:sticky;top:0;z-index:1;padding:8px 12px;background:#edf3ee;color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}
+.timeline-group + .timeline-group{margin-top:12px}
