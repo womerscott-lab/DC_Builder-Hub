@@ -18,16 +18,21 @@ const views = {
   metro: ['Metro', '▣', 'Explore selected WMATA capital improvements in the District.']
 };
 const colors = {Construction:'#10634f', Design:'#35649a', Planning:'#885e19', Paused:'#a14537', Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Estimated:'#885e19', Other:'#626d77', Metro:'#694895'};
-const map = L.map('map', {scrollWheelZoom:false, minZoom:10, maxZoom:18});
+const map = L.map('map', {scrollWheelZoom:false, zoomSnap:0.5, minZoom:10, maxZoom:18});
 const dc = [[38.791,-77.129],[38.998,-76.900]];
 const basemapSource = 'https://opendata.dc.gov/';
 const basemapPane = map.createPane('dcBasemap');
 basemapPane.style.zIndex = '250';
 const basemapRenderer = L.svg({pane:'dcBasemap'});
+const streetLabelsPane = map.createPane('streetLabels');
+streetLabelsPane.style.zIndex = '450';
+streetLabelsPane.setAttribute('aria-hidden', 'true');
+const streetLabelLayer = L.layerGroup().addTo(map);
 const layer = L.layerGroup().addTo(map);
 const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
 let features = [], visible = [], wardFeatures = [], requestStats = [], detailByName = {}, snapshot = false;
+let streetLabels = [];
 const filters = {text:'', status:'', ward:'', month:'all'};
 const now = new Date();
 const monthKey = value => value ? new Date(value).toISOString().slice(0,7) : '';
@@ -73,6 +78,36 @@ async function loadBasemap() {
     status.querySelector('span').textContent='The street map could not load. Project locations may still appear.';
   }
 }
+function drawStreetLabels() {
+  streetLabelLayer.clearLayers();
+  const zoom = map.getZoom();
+  const bounds = map.getBounds();
+  const size = map.getSize();
+  const occupied = [];
+  for (const [name, lat, lng, angle, minimumZoom] of streetLabels) {
+    if (zoom < minimumZoom || !bounds.contains([lat, lng])) continue;
+    const point = map.latLngToContainerPoint([lat, lng]);
+    const width = Math.ceil(name.length * 7.5) + 12;
+    const height = 22;
+    const radians = angle * Math.PI / 180;
+    const halfWidth = (width * Math.abs(Math.cos(radians)) + height * Math.abs(Math.sin(radians))) / 2;
+    const halfHeight = (width * Math.abs(Math.sin(radians)) + height * Math.abs(Math.cos(radians))) / 2;
+    if (point.x - halfWidth < 10 || point.y - halfHeight < 10 ||
+        point.x + halfWidth > size.x - 10 || point.y + halfHeight > size.y - 26) continue;
+    const overlaps = occupied.some(other => (
+      Math.abs(other.point.x - point.x) < other.halfWidth + halfWidth &&
+      Math.abs(other.point.y - point.y) < other.halfHeight + halfHeight
+    ) || (other.name === name && point.distanceTo(other.point) < 200));
+    if (overlaps) continue;
+    occupied.push({name, point, halfWidth, halfHeight});
+    const icon = L.divIcon({
+      className:'street-label',
+      html:'<span style="transform:rotate('+angle+'deg)">'+safe(name)+'</span>',
+      iconSize:[width, height]
+    });
+    L.marker([lat, lng], {icon,pane:'streetLabels',interactive:false,keyboard:false}).addTo(streetLabelLayer);
+  }
+}
 const query = (url, params) => get(url+'?'+new URLSearchParams(params));
 const geo = (url, params) => query(url,{f:'geojson',outSR:4326,...params});
 const prop = f => f.properties;
@@ -97,6 +132,11 @@ function subtitle(f) {
 function reset() { map.fitBounds(dc,{padding:[10,10],animate:false}); }
 reset();
 loadBasemap();
+get('dc-street-labels.json').then(data => {
+  streetLabels = data;
+  drawStreetLabels();
+}).catch(() => { /* The street map can still render without labels. */ });
+map.on('moveend', drawStreetLabels);
 $('reset').onclick = reset;
 const icons = Object.entries(views).map(([key,[label,icon]]) => '<button type="button" data-view="'+key+'"><span class="tab-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>');
 $('tabs').innerHTML = icons.join('');

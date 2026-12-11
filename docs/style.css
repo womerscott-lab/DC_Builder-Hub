@@ -13,3 +13,5 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 @media(max-width:720px){header{padding:0 17px;height:58px}main{padding:0 14px}.intro{padding-top:29px}nav button{padding-inline:10px;font-size:14px}.workspace{height:auto;max-height:none;grid-template-columns:1fr}.map-panel{height:420px;grid-row:1}aside{border-right:0;border-top:1px solid var(--line)}#list{max-height:420px}footer{align-items:flex-start}}
 .ward-label{font:700 12px 'DM Sans',system-ui;background:#fffef7;border-radius:5px;color:#164c3c;box-shadow:0 1px 4px #12312622}
 #map-status{position:absolute;z-index:500;top:54px;right:13px;max-width:calc(100% - 64px);padding:8px 12px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px}
+.street-label{pointer-events:none;display:grid;place-items:center;color:#263831;font:700 12px/1 system-ui,sans-serif;white-space:nowrap}
+.street-label span{display:block;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
