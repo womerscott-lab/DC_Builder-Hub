@@ -1,0 +1,345 @@
+{
+  "type": "FeatureCollection",
+  "start": "2026-11-13",
+  "end": "2026-11-27",
+  "source": "https://ddot.dc.gov/page/weekly-construction-update-homepage",
+  "features": [],
+  "segments": [
+    {
+      "ward": 2,
+      "street": "10th Street NW",
+      "from": "Pennsylvania Avenue NW",
+      "to": "E Street NW",
+      "wards": [
+        2
+      ]
+    },
+    {
+      "ward": 2,
+      "street": "F Street NW",
+      "from": "12th Street NW",
+      "to": "13th Street NW",
+      "wards": [
+        2
+      ]
+    },
+    {
+      "ward": 2,
+      "street": "L Street NW",
+      "from": "14th Street NW",
+      "to": "Vermont Avenue NW",
+      "wards": [
+        2
+      ]
+    },
+    {
+      "ward": 2,
+      "street": "M Street NW",
+      "from": "12th Street NW",
+      "to": "13th Street NW",
+      "wards": [
+        2
+      ]
+    },
+    {
+      "ward": 2,
+      "street": "M Street NW",
+      "from": "21st Street NW",
+      "to": "New Hampshire Avenue NW",
+      "wards": [
+        2
+      ]
+    },
+    {
+      "ward": 2,
+      "street": "Reservoir Road NW",
+      "from": "37th Street NW",
+      "to": "Winfield Lane NW",
+      "wards": [
+        2,
+        3
+      ]
+    },
+    {
+      "ward": 2,
+      "street": "Reservoir Road NW",
+      "from": "Foxhall Road NW",
+      "to": "Salem Lane NW",
+      "wards": [
+        2,
+        3
+      ]
+    },
+    {
+      "ward": 3,
+      "street": "Livingston Street NW",
+      "from": "Chevy Chase Parkway NW",
+      "to": "Connecticut Avenue NW",
+      "wards": [
+        3
+      ]
+    },
+    {
+      "ward": 3,
+      "street": "Nevada Avenue NW",
+      "from": "Legation Street NW",
+      "to": "Livingston Street NW",
+      "wards": [
+        3
+      ]
+    },
+    {
+      "ward": 3,
+      "street": "Nevada Avenue NW",
+      "from": "Morrison Street NW",
+      "to": "McKinley Street NW",
+      "wards": [
+        3
+      ]
+    },
+    {
+      "ward": 3,
+      "street": "Ordway Street NW",
+      "from": "34th Street NW",
+      "to": "34th Place NW",
+      "wards": [
+        3
+      ]
+    },
+    {
+      "ward": 3,
+      "street": "Q Street NW",
+      "from": "Greene Place NW",
+      "to": "Clark Place NW",
+      "wards": [
+        3
+      ]
+    },
+    {
+      "ward": 3,
+      "street": "Q Street NW",
+      "from": "MacArthur Boulevard NW",
+      "to": "Greene Place NW",
+      "wards": [
+        3
+      ]
+    },
+    {
+      "ward": 4,
+      "street": "Aspen Street NW",
+      "from": "6th Street NW",
+      "to": "Blair Road NW",
+      "wards": [
+        4
+      ]
+    },
+    {
+      "ward": 4,
+      "street": "13th Street NW",
+      "from": "Sheridan Street NW",
+      "to": "Somerset Place NW",
+      "wards": [
+        4
+      ]
+    },
+    {
+      "ward": 4,
+      "street": "13th Street NW",
+      "from": "Tuckerman Street NW",
+      "to": "Tewkesbury Place NW",
+      "wards": [
+        4
+      ]
+    },
+    {
+      "ward": 4,
+      "street": "16th Street NW",
+      "from": "Arkansas Avenue NW",
+      "to": "Colorado Avenue NW",
+      "wards": [
+        4
+      ]
+    },
+    {
+      "ward": 4,
+      "street": "Tewkesbury Place NW",
+      "from": "Dead End",
+      "to": "13th Street NW",
+      "wards": [
+        4
+      ]
+    },
+    {
+      "ward": 4,
+      "street": "West Beach Drive NW",
+      "from": "Beach Drive NW",
+      "to": "Parkside Drive NW",
+      "wards": [
+        4
+      ]
+    },
+    {
+      "ward": 5,
+      "street": "Bladensburg Road NE",
+      "from": "28th Street NE",
+      "to": "Douglas Street NE",
+      "wards": [
+        5
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "6th Street SE",
+      "from": "Pennsylvania Avenue SE",
+      "to": "D Street SE",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "6th Street SW",
+      "from": "C Street SW",
+      "to": "Virginia Avenue SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "Columbus Circle NE",
+      "from": "E Street NE",
+      "to": "Louisiana Avenue NE",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "E Street NW",
+      "from": "2nd Street NW",
+      "to": "3rd Street NW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "E Street NW",
+      "from": "3rd Street NW",
+      "to": "4th Street NW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "G Street SW",
+      "from": "6th Street SW",
+      "to": "6th Place SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "Half Street SW",
+      "from": "R Street SW",
+      "to": "S Street SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "I Street SW",
+      "from": "4th Street SW",
+      "to": "Makemie Place SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "I Street SW",
+      "from": "Makemie Place SW",
+      "to": "6th Street SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "K Street SW",
+      "from": "Delaware Avenue SW",
+      "to": "3rd Street SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "Kings Court SE",
+      "from": "Route Measure 0",
+      "to": "15th Street SE",
+      "wards": [
+        6,
+        7
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "North Carolina Avenue SE",
+      "from": "Pennsylvania Avenue SE",
+      "to": "6th Street SE",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "S Street SW",
+      "from": "South Capitol Street SW",
+      "to": "Water Street SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "S Street SW",
+      "from": "Water Street SW",
+      "to": "Half Street SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 6,
+      "street": "South Capitol Street SW",
+      "from": "Dead End",
+      "to": "S Street SW",
+      "wards": [
+        6
+      ]
+    },
+    {
+      "ward": 7,
+      "street": "44th Street NE",
+      "from": "Dix Street NE",
+      "to": "Eads Street NE",
+      "wards": [
+        7
+      ]
+    },
+    {
+      "ward": 7,
+      "street": "49th Street NE",
+      "from": "Blaine Street NE",
+      "to": "Brooks Street NE",
+      "wards": [
+        7
+      ]
+    }
+  ]
+}
