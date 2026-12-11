@@ -1,7 +1,7 @@
-# DC Infrastructure Tracker
+# DC Works Map
 
-Independent public beta for Washington, DC infrastructure accountability. Data coverage is incomplete; missing data is not zero. Not an official government website.
+Explore Washington, DC capital projects, 311 requests, pavement repairs, and Metro improvements on one map. Agency sources and coverage limits appear in the map’s **Data sources** panel.
 
-Full beta package and deployment pending.
+[Open the public map](https://womerscott-lab.github.io/DC_Builder-Hub/)
 
-[Open DC Works Map](https://womerscott-lab.github.io/DC_Builder-Hub/works-map/) to explore capital projects, 311 requests, pavement repairs, and Metro improvements. The static site is in `docs/works-map/`.
+The static site lives in `docs/`. GitHub Actions publishes changes to that directory from `main` to GitHub Pages. For local development, run `python3 -m http.server 3000 --directory docs` from the repository root.
