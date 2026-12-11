@@ -20,9 +20,10 @@ const views = {
 const colors = {Construction:'#10634f', Design:'#35649a', Planning:'#885e19', Paused:'#a14537', Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Estimated:'#885e19', Other:'#626d77', Metro:'#694895'};
 const map = L.map('map', {preferCanvas:true, scrollWheelZoom:false, minZoom:10, maxZoom:18});
 const dc = [[38.791,-77.129],[38.998,-76.900]];
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
+const basemapSource = 'https://opendata.dc.gov/';
+const basemapPane = map.createPane('dcBasemap');
+basemapPane.style.zIndex = '250';
+const basemapRenderer = L.canvas({pane:'dcBasemap'});
 const layer = L.layerGroup().addTo(map);
 const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
@@ -35,12 +36,42 @@ const number = value => Number(value).toLocaleString('en-US');
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => /^https:\/\//i.test(url || '') ? '<a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(label)+'</a>' : '';
 const get = async url => {
-  const response = await fetch(url,{signal:AbortSignal.timeout(15000)});
-  if (!response.ok) throw Error('Data source unavailable');
-  const data = await response.json();
-  if (data.error) throw Error(data.error.message);
-  return data;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(url, {signal:controller.signal});
+    if (!response.ok) throw Error('Data source unavailable');
+    const data = await response.json();
+    if (data.error) throw Error(data.error.message);
+    return data;
+  } finally {
+    clearTimeout(timeout);
+  }
 };
+async function loadBasemap() {
+  const styles = {
+    district:{color:'#94a79e',weight:1.5,fillColor:'#f5f5ef',fillOpacity:1},
+    water:{stroke:false,fillColor:'#aacbd5',fillOpacity:1},
+    park:{stroke:false,fillColor:'#cddfc6',fillOpacity:.85},
+    street:{color:'#b8c0b8',weight:1,opacity:.7},
+    arterial:{color:'#9d9179',weight:1.5,opacity:.9},
+    highway:{color:'#be9660',weight:2.4,opacity:.95}
+  };
+  try {
+    const data = await get('dc-basemap.json');
+    L.geoJSON(data, {
+      renderer:basemapRenderer,
+      style:f=>({...styles[f.properties.kind],interactive:Boolean(f.properties.name)}),
+      onEachFeature:(f, shape)=>{
+        if (f.properties.name) shape.bindTooltip(safe(f.properties.name), {sticky:true});
+      }
+    }).addTo(map);
+    map.attributionControl.addAttribution(link(basemapSource,'DC Open Data'));
+  } catch {
+    $('map-status').textContent='Street map unavailable. Project locations can still load.';
+    $('map-status').hidden=false;
+  }
+}
 const query = (url, params) => get(url+'?'+new URLSearchParams(params));
 const geo = (url, params) => query(url,{f:'geojson',outSR:4326,...params});
 const prop = f => f.properties;
@@ -64,6 +95,7 @@ function subtitle(f) {
 }
 function reset() { map.fitBounds(dc,{padding:[10,10],animate:false}); }
 reset();
+loadBasemap();
 $('reset').onclick = reset;
 const icons = Object.entries(views).map(([key,[label,icon]]) => '<button type="button" data-view="'+key+'"><span class="tab-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>');
 $('tabs').innerHTML = icons.join('');

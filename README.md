@@ -5,3 +5,5 @@ Explore Washington, DC capital projects, 311 requests, pavement repairs, and Met
 [Open the public map](https://womerscott-lab.github.io/DC_Builder-Hub/)
 
 The static site lives in `docs/`. GitHub Actions publishes changes to that directory from `main` to GitHub Pages. For local development, run `python3 -m http.server 3000 --directory docs` from the repository root.
+
+The street map is a December 2026 snapshot of DC Open Data [Roadway Block](https://opendata.dc.gov/datasets/6fcba8618ae744949630da3ea12d90eb), [DC Boundary](https://opendata.dc.gov/datasets/7241f6d500b44288ad983f0942b39663), [Waterbodies](https://opendata.dc.gov/datasets/db65ff0038ed4270acb1435d931201cf), and [parks](https://opendata.dc.gov/datasets/287eaa2ecbff4d699762bbc6795ffdca). The simplified geometry in `docs/dc-basemap.json` is served with the site.
