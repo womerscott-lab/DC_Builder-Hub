@@ -20,9 +20,8 @@ const views = {
 const colors = {Construction:'#10634f', Design:'#35649a', Planning:'#885e19', Paused:'#a14537', Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Estimated:'#885e19', Other:'#626d77', Metro:'#694895'};
 const map = L.map('map', {preferCanvas:true, scrollWheelZoom:false, minZoom:10, maxZoom:18});
 const dc = [[38.791,-77.129],[38.998,-76.900]];
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  subdomains:'abcd', maxZoom:20
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 const layer = L.layerGroup().addTo(map);
 const dialog = $('dialog');
