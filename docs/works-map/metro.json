@@ -1,0 +1,85 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.9772,
+          38.8868
+        ]
+      },
+      "properties": {
+        "name": "Stadium–Armory station improvements",
+        "status": "Design",
+        "Ward": "7",
+        "Project_Group": "RFK Campus transit",
+        "cost": "$300 million appropriated by DC over four fiscal years, including up to $10 million for preliminary design.",
+        "current": "Final design is scheduled to start in summer 2027. Construction is planned from summer 2028 through spring 2030.",
+        "update": "WMATA’s November 25, 2026 update says preliminary design began in August 2026. The station expansion aims to improve capacity and accessibility.",
+        "url": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-.html",
+        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.9866,
+          38.9
+        ]
+      },
+      "properties": {
+        "name": "Gold Line bus rapid transit",
+        "status": "Planning",
+        "Project_Group": "H Street NE and Benning Road NE",
+        "cost": "$5 million appropriated for Phase 1 preliminary design. The published schedule calls for identifying final design and construction funding in spring 2027.",
+        "current": "Preferred concept and preliminary design in winter 2027, with construction planned from summer 2028 through spring 2030.",
+        "update": "WMATA’s December 1, 2026 update invites feedback on the proposed concepts through December 18.",
+        "url": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-/gold-line-bus-rapid-transit.html",
+        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.033,
+          38.9422
+        ]
+      },
+      "properties": {
+        "name": "Northern Bus Garage reconstruction",
+        "status": "Construction",
+        "Ward": "4",
+        "Project_Group": "14th Street NW",
+        "original": "WMATA announced a 2027 completion target at groundbreaking.",
+        "current": "WMATA continues to list expected completion in 2027.",
+        "update": "Demolition began in 2023. The new garage is designed to house Metro’s first all zero-emission bus fleet.",
+        "url": "https://www.wmata.com/initiatives/plans-and-projects/northern-bus-garage.html",
+        "reference": "https://www.wmata.com/news/northern-bus-garage-groundbreaking.html"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.0805,
+          38.9591
+        ]
+      },
+      "properties": {
+        "name": "Western Bus Garage replacement",
+        "status": "Planning",
+        "Ward": "3",
+        "Project_Group": "5230 Wisconsin Avenue NW",
+        "update": "WMATA proposes a modern operations and maintenance facility. The existing 1936 garage cannot support the transition to a zero-emission fleet.",
+        "url": "https://www.wmata.com/initiatives/plans-and-projects/western-bus-garage-replacement.html"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "Theodore Roosevelt Bridge Rehabilitation": {
+    "current": "DDOT lists anticipated completion in spring 2028.",
+    "update": "The rehabilitation project page publishes phase information and construction notices.",
+    "cost": "$130 million estimated in one DDOT ProTrack record for the bridge. The current total and actual spending were not verified.",
+    "reference": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Plans_Projects_Study_WebMercator/MapServer/138"
+  },
+  "I-395 HOV Rehabilitation": {
+    "current": "DDOT lists anticipated completion in winter 2026.",
+    "update": "DDOT’s public project timeline lists construction milestones and traffic information.",
+    "cost": "$30 million estimated in DDOT ProTrack.",
+    "original": "ProTrack lists March 2024 as the estimated start and June 2026 as the estimated completion. The original approved baseline could not be verified.",
+    "delay": "ProTrack records a December 2025 actual start and a June 2026 estimated finish. DDOT’s project page now lists winter 2026. The reviewed records do not give a reason for the change.",
+    "reference": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Plans_Projects_Study_WebMercator/MapServer/138"
+  },
+  "Connecticut Avenue Streetscape and Deckover": {
+    "current": "DDOT’s timeline lists construction beginning in summer 2025, with completion in 2027.",
+    "update": "The project covers the area around Connecticut Avenue and the Dupont Circle underpass."
+  },
+  "Pennsylvania and Potomac Avenues SE Intersection Project": {
+    "current": "The published timeline lists a February 2025 construction start and anticipated completion in December 2026.",
+    "update": "DDOT’s project page provides construction updates for the redesigned intersection."
+  }
+}
