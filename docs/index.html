@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="style.css?v=2">
 <script src="leaflet.js" defer></script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </head>
 <body>
 <header><a class="brand" href="./"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a><button id="sources">Data sources</button></header>
@@ -17,7 +17,7 @@
 <nav id="tabs" aria-label="Map views"></nav>
 <section class="workspace" aria-label="Explore the map">
 <aside><div class="panel-head"><h2 id="heading"></h2><p id="description"></p><div id="filters"></div><div id="summary"></div></div><div id="list" aria-live="polite"></div></aside>
-<div class="map-panel"><div id="map" aria-label="Interactive map of Washington, DC"></div><button id="reset">Reset map</button><p id="map-status" role="status" hidden></p><div id="legend"></div></div>
+<div class="map-panel"><div id="map" aria-label="Interactive map of Washington, DC"></div><button id="reset">Reset map</button><p id="map-status" role="status"><span>Loading the street map.</span> If the map stays blank in Firefox, <a href="./?map=refresh">reload the map</a> or try another browser.</p><div id="legend"></div></div>
 </section>
 <footer><span>DC Works Map · Independent public information tool</span><button id="footer-sources">Coverage and sources</button></footer>
 </main>

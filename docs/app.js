@@ -18,12 +18,12 @@ const views = {
   metro: ['Metro', '▣', 'Explore selected WMATA capital improvements in the District.']
 };
 const colors = {Construction:'#10634f', Design:'#35649a', Planning:'#885e19', Paused:'#a14537', Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Estimated:'#885e19', Other:'#626d77', Metro:'#694895'};
-const map = L.map('map', {preferCanvas:true, scrollWheelZoom:false, minZoom:10, maxZoom:18});
+const map = L.map('map', {scrollWheelZoom:false, minZoom:10, maxZoom:18});
 const dc = [[38.791,-77.129],[38.998,-76.900]];
 const basemapSource = 'https://opendata.dc.gov/';
 const basemapPane = map.createPane('dcBasemap');
 basemapPane.style.zIndex = '250';
-const basemapRenderer = L.canvas({pane:'dcBasemap'});
+const basemapRenderer = L.svg({pane:'dcBasemap'});
 const layer = L.layerGroup().addTo(map);
 const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
@@ -49,6 +49,7 @@ const get = async url => {
   }
 };
 async function loadBasemap() {
+  const status = $('map-status');
   const styles = {
     district:{color:'#94a79e',weight:1.5,fillColor:'#f5f5ef',fillOpacity:1},
     water:{stroke:false,fillColor:'#aacbd5',fillOpacity:1},
@@ -67,9 +68,9 @@ async function loadBasemap() {
       }
     }).addTo(map);
     map.attributionControl.addAttribution(link(basemapSource,'DC Open Data'));
+    status.hidden = true;
   } catch {
-    $('map-status').textContent='Street map unavailable. Project locations can still load.';
-    $('map-status').hidden=false;
+    status.querySelector('span').textContent='The street map could not load. Project locations may still appear.';
   }
 }
 const query = (url, params) => get(url+'?'+new URLSearchParams(params));
