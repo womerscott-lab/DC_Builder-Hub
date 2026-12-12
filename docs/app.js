@@ -155,7 +155,7 @@ get('dc-street-labels.json').then(data => {
 map.on('moveend', drawStreetLabels);
 $('reset').onclick = reset;
 const icons = Object.entries(views).map(([key,[label,icon]]) => '<button type="button" data-view="'+key+'"><span class="tab-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>');
-$('tabs').innerHTML = '<a href="dashboard/">Dashboard</a>'+icons.join('')+'<a href="yay/">Yay</a><a href="bummer/">Bummer</a>';
+$('tabs').innerHTML = icons.join('');
 $('tabs').onclick = event => {
   const button = event.target.closest('[data-view]');
   if (button) switchView(button.dataset.view);

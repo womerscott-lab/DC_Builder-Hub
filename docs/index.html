@@ -6,16 +6,17 @@
 <meta name="description" content="Explore public buildings, bridges, water projects, street repairs, 311 requests, and Metro improvements in Washington, DC.">
 <title>DC Works Map</title>
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=11">
 <script src="leaflet.js" defer></script>
 <script src="data.js?v=2" defer></script>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 </head>
 <body>
 <svg width="0" height="0" class="map-definitions" aria-hidden="true" focusable="false"><defs><pattern id="paused-project-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff3f3"/><path d="M0 0 V7" stroke="#ad2034" stroke-width="4"/></pattern></defs></svg>
 <header><a class="brand" href="./"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a><div class="header-actions"><button id="sources">Data sources</button><button id="comments">Comments</button></div></header>
 <main>
 <section class="intro"><div class="location">WASHINGTON, DC</div><h1>What’s happening<br>in your neighborhood?</h1><p>Explore public works, service requests, street paving, and Metro improvements across the District.</p></section>
+<nav aria-label="Site pages"><a href="./" aria-current="page">Map</a><a href="dashboard/">Mayor’s Dashboard</a><a href="yay/">Yay</a><a href="bummer/">Bummer</a></nav>
 <nav id="tabs" aria-label="Map views"></nav>
 <section class="workspace" aria-label="Explore the map">
 <aside><div class="panel-head"><h2 id="heading"></h2><p id="description"></p><div id="filters"></div><div id="summary"></div></div><div id="list" aria-live="polite"></div></aside>

@@ -4,20 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A one-page overview of DC projects, construction phases, 311, and approved District and DC Water capital budgets.">
-<title>Dashboard | DC Works Map</title>
-<link rel="stylesheet" href="../style.css?v=10">
+<title>Mayor’s Dashboard | DC Works Map</title>
+<link rel="stylesheet" href="../style.css?v=11">
 <script src="../data.js?v=2" defer></script>
 <script src="dashboard.js?v=2" defer></script>
+<script src="budget.js?v=1" defer></script>
 </head>
 <body class="dashboard-page">
 <header><a class="brand" href="../"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a></header>
 <main class="story-shell dashboard">
   <section class="intro">
-    <h1>Dashboard</h1>
+    <h1>Mayor’s Dashboard</h1>
     <p>See how tracked projects, paving, and service requests are moving across the District.</p>
     <p id="dashboard-status" class="section-note" role="status">Loading agency records…</p>
   </section>
-  <nav aria-label="Site pages"><a href="../">Map</a><a href="./" aria-current="page">Dashboard</a><a href="../yay/">Yay</a><a href="../bummer/">Bummer</a></nav>
+  <nav aria-label="Site pages"><a href="../">Map</a><a href="./" aria-current="page">Mayor’s Dashboard</a><a href="../yay/">Yay</a><a href="../bummer/">Bummer</a></nav>
   <section class="scorecards" aria-label="District work at a glance">
     <article class="scorecard"><h2>Projects tracked</h2><strong id="project-count">…</strong><p>District projects, <a href="../?view=infrastructure">major infrastructure</a>, and selected Metro work</p></article>
     <article class="scorecard"><h2>In construction</h2><strong id="construction-count">…</strong><p>Projects with construction as their published phase</p></article>
@@ -25,13 +26,36 @@
     <article class="scorecard"><h2>311 requests closed</h2><strong id="closed-count">…</strong><p id="requests-count">Requests reported in the past 30 days</p></article>
   </section>
   <section class="scorecard capital-budget" aria-labelledby="budget-heading">
-    <h2 id="budget-heading">Capital budgets</h2>
+    <div class="budget-heading">
+      <h2 id="budget-heading">Where the capital budget goes</h2>
+      <div id="budget-years" class="budget-years" role="group" aria-label="Capital budget fiscal year" hidden>
+        <button type="button" data-year="2027" aria-pressed="true">FY 2027</button>
+        <button type="button" data-year="2028" aria-pressed="false">FY 2028</button>
+      </div>
+    </div>
+    <figure id="budget-chart" class="budget-chart" hidden aria-labelledby="budget-heading">
+      <div class="budget-pie" aria-hidden="true"><div><strong id="budget-total"></strong><span id="budget-year-label"></span></div></div>
+      <figcaption>
+        <p id="budget-caption" class="budget-caption" aria-live="polite"></p>
+        <ul id="budget-legend" class="budget-legend"></ul>
+      </figcaption>
+    </figure>
+    <p class="maintenance-note">The maintenance slice shows DDOT’s two dedicated capital maintenance lines. School repairs and other upkeep funded through agency programs are included in their respective shares.</p>
+    <p class="budget-sources"><a href="https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=67">Capital plan, Table CA-3</a> · <a href="https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=503">Maintenance lines, Appendix B</a></p>
+    <section class="budget-outlook" aria-labelledby="outlook-heading">
+      <h3 id="outlook-heading">Does next year’s plan cover costs?</h3>
+      <dl class="outlook-figures">
+        <div><dt>FY 2028 planned funding</dt><dd>$2.71 billion</dd></div>
+        <div><dt>FY 2028 planned costs</dt><dd>$2.71 billion</dd></div>
+        <div><dt>Gap in the plan</dt><dd>$0</dd></div>
+      </dl>
+      <p>The plan balances with 8.1% less new funding than FY 2027. This comparison covers the work in the plan. Cost increases, changes in scope, and needs outside the plan can still create a shortfall.</p>
+    </section>
     <div class="budget-grid">
       <div>
         <h3>District of Columbia</h3>
         <p><strong>$2.95 billion</strong> in new FY 2027 funding</p>
         <p>$11.76 billion planned for FY 2027–2032</p>
-        <p>FY 2027 includes $772.8 million for DDOT, $374.3 million for DC’s contribution to Metro capital work, and $95.2 million for DPR.</p>
         <p><a href="https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=64">Approved District capital plan</a></p>
       </div>
       <div>
@@ -82,6 +106,15 @@
   <section class="dashboard-outcomes" aria-label="Project outcomes">
     <p><a href="../yay/"><strong>Yay</strong></a> · Projects that opened or beat a published target</p>
     <p><a href="../bummer/"><strong>Bummer</strong></a> · Next steps for stalled projects and <a href="../bummer/#updates">overdue updates</a></p>
+  </section>
+  <section class="scorecard delivery-steps" aria-labelledby="delivery-heading">
+    <h2 id="delivery-heading">How to move projects forward safely and on budget</h2>
+    <ul>
+      <li><strong>Resolve the expensive unknowns early.</strong> Confirm site conditions, utilities, permits, and land access before bidding.</li>
+      <li><strong>Protect workers and the public.</strong> Agree on work-zone safety, accessible detours, and inspection milestones before construction starts.</li>
+      <li><strong>Put one person in charge of the next decision.</strong> Publish who owns each blocker and when they’ll report back.</li>
+      <li><strong>Track what the project will cost to finish.</strong> Review remaining costs, schedule changes, and contingency monthly so the city can act early.</li>
+    </ul>
   </section>
   <footer><span>Based on the project inventories tracked by DC Works Map.</span><a href="../?view=requests">Explore 311 requests</a></footer>
 </main>
