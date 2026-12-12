@@ -43,3 +43,21 @@ nav a:hover,nav a[aria-current="page"]{background:#e1eee6;border-radius:8px 8px 
 .story-entry div p{margin-top:8px;line-height:1.5}
 .story-entry div p:last-child{font-size:14px}
 @media(max-width:560px){.story-entry{grid-template-columns:1fr;gap:6px;padding:16px}}
+.section-note{color:var(--muted);font-size:14px;line-height:1.45;margin:8px 0 14px}
+.dashboard .intro{padding-bottom:15px}
+.scorecards,.dashboard-grid{display:grid;gap:12px;margin-bottom:14px}
+.scorecards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scorecard{min-width:0;padding:15px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.scorecard h2{font-size:17px;letter-spacing:-.02em}
+.scorecards .scorecard>strong{display:block;margin-top:5px;color:#124c3e;font:800 34px/1.12 Manrope,system-ui;letter-spacing:-.05em}
+.scorecard p{font-size:14px;line-height:1.45;color:var(--muted);margin-top:6px}
+.phase-bars,.milestone-list{padding:0;margin:9px 0 10px;list-style:none}
+.phase-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;align-items:center;margin:0 0 7px;font-size:14px}
+.phase-track{grid-column:1/-1;background:#edf2ef;border-radius:4px;height:5px}
+.phase-track>span{display:block;height:100%;border-radius:inherit}
+.milestone-list li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.milestone-list li>span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.dashboard-outcomes{display:flex;gap:10px 24px;flex-wrap:wrap;padding:10px 0;color:var(--muted);font-size:14px}
+@media(max-width:700px){.scorecards{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
+@media print{.dashboard{max-width:none}.dashboard .intro{padding:0 0 5px}.dashboard h1{font-size:34px}.dashboard nav,header,.dashboard footer{display:none}.scorecards,.dashboard-grid{gap:6px;margin-bottom:6px}.scorecard{padding:9px;break-inside:avoid}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scorecards{grid-template-columns:repeat(4,minmax(0,1fr))}}

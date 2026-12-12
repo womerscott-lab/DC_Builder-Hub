@@ -81,5 +81,41 @@
   "K Street Transitway": {
     "update": "DDOT’s project page describes the project as on hold indefinitely.",
     "pauseReference": "https://ddot-cp-k-st-transitway-dcgis.hub.arcgis.com/"
+  },
+  "Lamond Playground Upgrades": {
+    "url": "https://dgs.dc.gov/page/lamond-playground-improvements",
+    "original": "DPR’s project inventory lists December 31, 2025 as the construction finish.",
+    "current": "DGS lists permitting and a winter 2027 project end date.",
+    "delay": "The published finish moved from December 2025 to winter 2027. The reviewed pages give project targets and current phase. Permit filing and review dates need separate confirmation.",
+    "update": "DGS lists a September 23, 2026 construction kick-off meeting and still lists the project phase as permitting."
+  },
+  "Marvin Gaye Playground Renovation": {
+    "url": "https://dgs.dc.gov/page/marvin-gaye-playground-renovations",
+    "original": "DPR’s project inventory lists a late-summer 2026 construction start.",
+    "current": "DGS lists permitting, an estimated early winter 2027 construction start, and a summer 2027 finish.",
+    "delay": "DGS published a later start than the late-summer 2026 date in the DPR inventory.",
+    "update": "DGS lists a July 29, 2026 community meeting on the playground and football field renovation.",
+    "milestones": [
+      {
+        "period": "Summer 2027",
+        "through": "2027-09-30",
+        "title": "Estimated construction finish"
+      }
+    ]
+  },
+  "Jelleff Recreation Center": {
+    "url": "https://dgs.dc.gov/page/dgs-jelleff-recreation-center",
+    "phase": "Construction",
+    "phaseVerified": "2026-12-12",
+    "original": "DPR’s project inventory lists a fall 2025 construction start.",
+    "current": "DGS lists construction from fall 2026 to late 2027.",
+    "update": "The DGS project page lists construction. The older DPR inventory phase is permitting.",
+    "milestones": [
+      {
+        "period": "Late 2027",
+        "through": "2027-12-31",
+        "title": "Published construction finish"
+      }
+    ]
   }
 }

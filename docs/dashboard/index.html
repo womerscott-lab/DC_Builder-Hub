@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A one-page overview of DC projects, construction phases, recent 311 requests, paving, and funding.">
+<title>Dashboard | DC Works Map</title>
+<link rel="stylesheet" href="../style.css?v=7">
+<script src="../data.js?v=1" defer></script>
+<script src="dashboard.js?v=1" defer></script>
+</head>
+<body>
+<header><a class="brand" href="../"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a></header>
+<main class="story-shell dashboard">
+  <section class="intro">
+    <h1>Dashboard</h1>
+    <p>See how tracked projects, paving, and service requests are moving across the District.</p>
+    <p id="dashboard-status" class="section-note" role="status">Loading agency records…</p>
+  </section>
+  <nav aria-label="Site pages"><a href="../">Map</a><a href="./" aria-current="page">Dashboard</a><a href="../wins/">Wins</a><a href="../losses/">Losses</a></nav>
+  <section class="scorecards" aria-label="District work at a glance">
+    <article class="scorecard"><h2>Projects tracked</h2><strong id="project-count">…</strong><p>Buildings, parks, roadways, and selected Metro work</p></article>
+    <article class="scorecard"><h2>In construction</h2><strong id="construction-count">…</strong><p>Projects with construction as their published phase</p></article>
+    <article class="scorecard"><h2>Paused projects</h2><strong id="paused-count">…</strong><p><a href="../?view=roadways&amp;phase=Paused">Review pauses and sources</a></p></article>
+    <article class="scorecard"><h2>311 requests closed</h2><strong id="closed-count">…</strong><p id="requests-count">Requests reported in the past 30 days</p></article>
+  </section>
+  <div class="dashboard-grid">
+    <section class="scorecard">
+      <h2>Project phases</h2>
+      <p id="project-mix" class="section-note">Loading the project inventory…</p>
+      <ul id="phase-bars" class="phase-bars"></ul>
+      <p><a href="../losses/#permitting">Review permitting cases</a></p>
+    </section>
+    <section class="scorecard">
+      <h2>Next project milestones</h2>
+      <ul id="next-milestones" class="milestone-list"><li>Loading published dates…</li></ul>
+      <p><a href="../?view=upcoming">Open the filtered timeline</a></p>
+    </section>
+    <section class="scorecard">
+      <h2>Paving</h2>
+      <p id="paving-count">Loading DDOT’s roadway plan…</p>
+      <p><a href="../?view=pavement">See roadway segments</a> · <a href="../?view=upcoming&amp;kind=pavement&amp;schedule=fiscal">Browse future paving plans</a></p>
+    </section>
+    <section class="scorecard">
+      <h2>Funding</h2>
+      <p id="funding-count">Loading published budgets and sources…</p>
+      <p><a href="../?view=funding">Browse funding records</a></p>
+    </section>
+  </div>
+  <section class="dashboard-outcomes" aria-label="Project outcomes">
+    <p><a href="../wins/"><strong>Wins</strong></a> · Projects that opened or beat a published target</p>
+    <p><a href="../losses/"><strong>Losses</strong></a> · Pauses, permitting cases, and overdue requests</p>
+  </section>
+  <footer><span>Based on the project inventories tracked by DC Works Map.</span><a href="../?view=requests">Explore 311 requests</a></footer>
+</main>
+</body>
+</html>

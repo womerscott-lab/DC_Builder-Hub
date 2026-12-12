@@ -1,26 +1,12 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const source = {
-  capital: 'https://dpr.dc.gov/page/construction-updates',
-  roadways: 'https://projects.ddot.dc.gov/',
-  requests: 'https://opendata.dc.gov/datasets/9e20d724fddb4b47bc361c45dec3dd93',
-  pavement: 'https://pavedc.ddot.dc.gov/',
-  weekly: 'https://ddot.dc.gov/page/weekly-construction-update-homepage',
-  dpr: 'https://dpr.dc.gov/page/construction-updates',
-  metro: 'https://www.wmata.com/initiatives/plans-and-projects.html'
-};
 const publicIssues = 'https://github.com/womerscott-lab/DC_Builder-Hub/issues';
 const newsletters = {
   council: 'https://www.charlesallenward6.com/newsroom',
   mayor: 'https://mayor.dc.gov/newsroom?field_release_type_tid=13',
   mayorRecent: 'https://content.govdelivery.com/accounts/DCWASH/bulletins/4359fac'
 };
-const gis = 'https://maps2.dcgis.dc.gov/dcgis/rest/services/';
-const capitalApi = 'https://services.arcgis.com/neT9SoYxizqTHZPH/arcgis/rest/services/Public_view_of_All_Projects/FeatureServer/0/query';
-const dprApi = gis + 'DCGIS_DATA/Recreation_WebMercator/MapServer/0/query';
-const pavementApi = gis + 'DDOT/PTP/FeatureServer/3/query';
-const requestsApi = gis + 'DCGIS_DATA/ServiceRequests/FeatureServer/';
 const views = {
   capital: ['Buildings & parks', '▦', 'Explore District buildings, recreation facilities, parks, and public sites.'],
   roadways: ['Bus & roadways', '≋', 'Explore bus priority, bridges, street redesigns, bike lanes, and trails.'],
@@ -28,7 +14,7 @@ const views = {
   requests: ['311 requests', '◉', 'See 30 days of service requests across DC. Select a ward or zoom in to see individual records.'],
   pavement: ['Pavement repairs', '▰', 'Browse DDOT paving by month. Hover or tap near a colored segment for details.'],
   metro: ['Metro', '▣', 'Explore selected WMATA capital improvements in the District.'],
-  upcoming: ['Upcoming work', '◷', 'See published project milestones and paving plans on one timeline. Fiscal-year plans are estimates.']
+  upcoming: ['Upcoming work', '◷', 'See dated milestones first. Filter by work type, ward, or schedule to narrow the map.']
 };
 const colors = {
   Planning:'#885e19', Design:'#a86562', Permitting:'#e5213c', Permitted:'#e5213c',
@@ -59,27 +45,10 @@ const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
 let features = [], visible = [], wardFeatures = [], requestStats = [], detailByName = {}, snapshot = false;
 let streetLabels = [];
-const filters = {text:'', status:'', ward:'', month:'all', period:'', funding:''};
-const now = new Date();
-const todayInDC = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
-const monthKey = value => value ? new Date(value).toISOString().slice(0,7) : '';
-const date = value => value ? new Intl.DateTimeFormat('en-US',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value)) : '';
-const number = value => Number(value).toLocaleString('en-US');
+const timelineSchedules = [['dated','Dated milestones'],['fiscal','Fiscal-year paving plans'],['undated','Timing to be announced']];
+const filters = {text:'', status:'', ward:'', month:'all', period:'', funding:'', schedule:'', kind:''};
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => /^https:\/\//i.test(url || '') ? '<a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(label)+'</a>' : '';
-const get = async url => {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  try {
-    const response = await fetch(url, {signal:controller.signal});
-    if (!response.ok) throw Error('Data source unavailable');
-    const data = await response.json();
-    if (data.error) throw Error(data.error.message);
-    return data;
-  } finally {
-    clearTimeout(timeout);
-  }
-};
 async function loadBasemap() {
   const status = $('map-status');
   const styles = {
@@ -135,13 +104,10 @@ function drawStreetLabels() {
     L.marker([lat, lng], {icon,pane:'streetLabels',interactive:false,keyboard:false}).addTo(streetLabelLayer);
   }
 }
-const query = (url, params) => get(url+'?'+new URLSearchParams(params));
-const geo = (url, params) => query(url,{f:'geojson',outSR:4326,...params});
-const prop = f => f.properties;
 const wardName = value => value && (/^\d+$/.test(value) ? 'Ward '+value : value);
 const wardMatch = (value, wanted) => !wanted || (String(value).match(/\d+/g)||[]).includes(wanted);
 const recordView = f => prop(f).timeline?.kind || prop(f).category || view;
-const projectDetails = (f, notes=detailByName) => projectViews.has(recordView(f)) ? {...prop(f),...notes[prop(f).ProjectID]} : prop(f);
+const projectDetails = (f, notes=detailByName) => projectRecord(f,notes);
 const pavementDate = p => p.ActualCompletionDate || p.ActualStartDate || Date.parse(p.notice?.fromDate) || p.EstimatedCompletionDate || p.EstimatedStartDate;
 const streetName = value => String(value || '').toLowerCase()
   .replace(/\b(st|ave|rd|blvd|pl)\b/g, word => ({st:'street',ave:'avenue',rd:'road',blvd:'boulevard',pl:'place'}[word]))
@@ -157,13 +123,7 @@ function name(f) {
 }
 function status(f) {
   const p = prop(f);
-  if (recordView(f)==='pavement') {
-    if (p.ActualCompletionDate) return 'Completed';
-    if (p.ActualStartDate) return 'Underway';
-    return p.notice || p.EstimatedCompletionDate || p.EstimatedStartDate ? 'Estimated' : 'Undated';
-  }
-  const phase = p.Project_Status || p.SERVICEORDERSTATUS || p.status || 'Unspecified';
-  return /^substantial(?:ly)? complet(?:e|ion)$/i.test(phase) ? 'Substantial completion' : phase;
+  return recordView(f)==='pavement'?pavingPhase(p):projectPhase(f);
 }
 const paused = f => projectViews.has(recordView(f)) && status(f)==='Paused';
 const categoryView = () => view==='upcoming' || view==='funding';
@@ -193,7 +153,7 @@ get('dc-street-labels.json').then(data => {
 map.on('moveend', drawStreetLabels);
 $('reset').onclick = reset;
 const icons = Object.entries(views).map(([key,[label,icon]]) => '<button type="button" data-view="'+key+'"><span class="tab-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>');
-$('tabs').innerHTML = icons.join('')+'<a href="wins/">Wins</a><a href="losses/">Losses</a>';
+$('tabs').innerHTML = '<a href="dashboard/">Dashboard</a>'+icons.join('')+'<a href="wins/">Wins</a><a href="losses/">Losses</a>';
 $('tabs').onclick = event => {
   const button = event.target.closest('[data-view]');
   if (button) switchView(button.dataset.view);
@@ -252,13 +212,14 @@ function makeFilters() {
     });
     second = '<select id="month" aria-label="Paving month">'+[['all','All plan segments'],...[...months].sort().map(m=>[m,new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))]),['undated','No published month']].map(([v,l])=>'<option value="'+v+'"'+(v===filters.month?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   }
-  if (view==='upcoming') {
-    const periods = [...new Set(features.map(f=>prop(f).timeline.period))];
-    second = '<select id="period" aria-label="Timeline period">'+options(periods.map(period=>[period,period]),'All periods',filters.period)+'</select>';
-  }
+  const ward = '<select id="ward" aria-label="Ward">'+options(wards,'All wards',filters.ward)+'</select>';
+  const timelineControls = '<div class="controls">'+ward+'<select id="work-type" aria-label="Work type">'+
+    options(Object.keys(categoryColors).map(kind=>[kind,views[kind][0]]),'All work types',filters.kind)+'</select></div>'+
+    '<div class="controls"><select id="schedule" aria-label="Schedule type">'+options(timelineSchedules,'All schedules',filters.schedule)+
+    '</select><select id="period" aria-label="Timeline period"></select></div>';
   const tools = view==='funding' ? '<button type="button" class="panel-link" id="funding-help">Find contracts and public records</button>' :
     projectViews.has(view) && features.some(paused) ? '<button type="button" class="panel-link" id="paused-filter" aria-pressed="false">Show paused projects</button>' : '';
-  $('filters').innerHTML = search+'<div class="controls">'+(view==='metro'?'':'<select id="ward" aria-label="Ward">'+options(wards,'All wards',filters.ward)+'</select>')+second+'</div>'+tools;
+  $('filters').innerHTML = search+(view==='upcoming'?timelineControls:'<div class="controls">'+(view==='metro'?'':ward)+second+'</div>')+tools;
   $('search').oninput = event => { filters.text=event.target.value; page=60; redraw(); };
   if ($('phase')) $('phase').onchange = event => setPhase(event.target.value);
   if ($('funding-type')) $('funding-type').onchange = event => { filters.funding=event.target.value; page=60; redraw(); };
@@ -269,7 +230,28 @@ function makeFilters() {
   }
   if ($('month')) $('month').onchange = event => { filters.month=event.target.value; page=60; redraw(); };
   if ($('period')) $('period').onchange = event => setPeriod(event.target.value);
+  if ($('schedule')) {
+    refreshPeriods();
+    $('schedule').onchange = event => setTimelineFilter('schedule',event.target.value);
+    $('work-type').onchange = event => setTimelineFilter('kind',event.target.value);
+  }
   if ($('ward')) $('ward').onchange = event => setWard(event.target.value);
+}
+function matchesTimelineFilters(f) {
+  const {kind,schedule}=prop(f).timeline;
+  return (!filters.kind || kind===filters.kind) && (!filters.schedule || schedule===filters.schedule);
+}
+function refreshPeriods() {
+  const periods=[...new Set(features.filter(matchesTimelineFilters).map(f=>prop(f).timeline.period))];
+  if (!periods.includes(filters.period)) filters.period='';
+  $('period').innerHTML=options(periods.map(period=>[period,period]),'All periods',filters.period);
+}
+function setTimelineFilter(key,value) {
+  filters[key]=value;
+  page=60;
+  $('list').scrollTop=0;
+  refreshPeriods();
+  redraw();
 }
 function setPhase(phase) {
   filters.status=phase;
@@ -465,7 +447,7 @@ function redraw() {
     if (!wardMatch(p.Ward || p.WARD,filters.ward)) return false;
     if (filters.status==='other' ? ['Open','Closed'].includes(status(f)) : filters.status && status(f)!==filters.status) return false;
     if (view==='funding' && filters.funding && (projectDetails(f).funding?'source':'budget')!==filters.funding) return false;
-    if (view==='upcoming' && filters.period && p.timeline.period!==filters.period) return false;
+    if (view==='upcoming' && (!matchesTimelineFilters(f) || (filters.period && p.timeline.period!==filters.period))) return false;
     if (view==='pavement' && filters.month!=='all') {
       const month=monthKey(pavementDate(p));
       return filters.month==='undated' ? !month : month===filters.month;
@@ -509,23 +491,10 @@ function redraw() {
 }
 function updateStats(note='') {
   const rows=requestStats.filter(r=>wardMatch(r.WARD,filters.ward));
-  const total=rows.reduce((sum,r)=>sum+r.TOTAL,0);
-  const closed=rows.filter(r=>r.SERVICEORDERSTATUS==='Closed').reduce((sum,r)=>sum+r.TOTAL,0);
-  const open=rows.filter(r=>r.SERVICEORDERSTATUS==='Open').reduce((sum,r)=>sum+r.TOTAL,0);
+  const {total,closed,open}=summarizeRequests(rows);
   $('summary').innerHTML = (requestStats.length ? '<div class="stats"><span><b>'+number(total)+'</b>Reported</span><span><b>'+number(open)+'</b>Open</span><span><b>'+number(closed)+'</b>Closed</span></div>' : '')+safe(note);
 }
-const last30 = "ADDDATE >= CURRENT_TIMESTAMP - INTERVAL '30' DAY";
-const fieldList = 'OBJECTID,SERVICEREQUESTID,STREETADDRESS,SERVICECODEDESCRIPTION,ORGANIZATIONACRONYM,ADDDATE,SERVICEDUEDATE,RESOLUTIONDATE,SERVICEORDERSTATUS,WARD';
-const statsQuery = {f:'json',returnGeometry:'false',where:last30,groupByFieldsForStatistics:'WARD,SERVICEORDERSTATUS',outStatistics:JSON.stringify([{statisticType:'count',onStatisticField:'OBJECTID',outStatisticFieldName:'TOTAL'}])};
 let requestLayers = [21];
-async function findRequestLayers() {
-  const years = [...new Set([now.getUTCFullYear(),new Date(now.valueOf()-30*86400000).getUTCFullYear()])];
-  try {
-    const data = await query(requestsApi,{f:'json'});
-    const ids = data.layers.filter(l=>years.some(year=>l.name.includes(String(year)))).map(l=>l.id);
-    if (ids.length) requestLayers=ids;
-  } catch { /* The confirmed 2026 layer is the fallback. */ }
-}
 async function loadRequests() {
   clearTimeout(timer);
   const reference=++requestUpdate;
@@ -554,157 +523,7 @@ async function loadRequests() {
     renderList([],'The DC 311 feed could not be reached. Switch views and return to try again.');
   }
 }
-const roadwayProjects = "ProjectName IN ('Local Roadway Paving Restoration','Federal Aid Pavement Restoration','NHS - Federal Aid Pavement Restoration - NHPP Streets')";
-const pavingWhere = "ProjectIdentifier = 'PAVING_PLAN_2026' AND "+roadwayProjects;
-const pavementFields = 'ObjectID,ProjectName,ProjectStatus,RouteName,FromStreet,ToStreet,EstimatedStartDate,EstimatedCompletionDate,ActualCompletionDate,ActualStartDate,Ward,BudgetYear';
-async function livePaving(where) {
-  const records=[];
-  for(let offset=0;;offset+=1000) {
-    const data=await geo(pavementApi,{where,outFields:pavementFields,orderByFields:'ObjectID',geometryPrecision:6,resultOffset:offset,resultRecordCount:1000});
-    records.push(...data.features);
-    if(data.features.length<1000) return records;
-  }
-}
-async function loadPaving(where, file) {
-  try { return {records:await livePaving(where),fallback:false}; }
-  catch { return {records:(await get(file)).features,fallback:true}; }
-}
-async function loadWeeklyPaving() {
-  const data=await get('weekly-paving.json').catch(()=>null);
-  if (!data || todayInDC<data.fromDate || todayInDC>data.through) return [];
-  return data.features.map(f=>{
-    const p=prop(f);
-    return {...f,properties:{
-      ObjectID:p.ObjectID,RouteName:p.RouteName,FromStreet:p.FromStreet,ToStreet:p.ToStreet,Ward:p.Ward,
-      ProjectName:'Roadway restoration in DDOT’s weekly update',
-      notice:{fromDate:data.fromDate,through:data.through}
-    }};
-  });
-}
-const dprFields = 'OBJECTID,PROJECT,ADDRESS,WARD,CURRENT_STATUS,TOTAL_BUDGET,CONSTRUCTION_START,CONSTRUCTION_FINAL,FUNDING_SOURCE_PROJECT,GIS_LAST_MOD_DTTM';
-const monthFormat = new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
-function dprDate(raw) {
-  const value=String(raw || '').trim();
-  if (!/^\d{8}$/.test(value)) return null;
-  const iso=value.slice(0,4)+'-'+value.slice(4,6)+'-'+value.slice(6);
-  return Number.isFinite(Date.parse(iso)) ? iso : null;
-}
-function dprMilestone(raw,title) {
-  const exact=dprDate(raw);
-  if (exact) return {through:exact,period:monthFormat.format(new Date(exact)),title:date(Date.parse(exact))+' · '+title};
-  const season=String(raw || '').match(/^(Spring|Summer|Fall) (\d{4})$/i);
-  if (season) {
-    const ending={spring:'06-30',summer:'09-30',fall:'12-31'}[season[1].toLowerCase()];
-    return {through:season[2]+'-'+ending,period:raw,title};
-  }
-  const fiscal=String(raw || '').match(/^FY(\d{2})$/i);
-  return fiscal ? {through:'20'+fiscal[1]+'-09-30',period:'FY 20'+fiscal[1],title} : null;
-}
-function dprProject(f) {
-  const p=prop(f);
-  const reference=dprApi+'?'+new URLSearchParams({where:'OBJECTID='+p.OBJECTID,outFields:dprFields,returnGeometry:'false',f:'pjson'});
-  const funds={
-    'Capital':'Capital budget','Capital and Congressional':'Capital budget and congressional funding',
-    'Capital and LWCF':'Capital budget and Land and Water Conservation Fund','FEMA Grant':'FEMA grant'
-  };
-  const schedule=(value)=>dprDate(value)?date(Date.parse(dprDate(value))):value || 'To be announced';
-  const funding=funds[p.FUNDING_SOURCE_PROJECT] || (p.FUNDING_SOURCE_PROJECT==='TBD'?'':p.FUNDING_SOURCE_PROJECT);
-  return {...f,properties:{
-    OBJECTID:'dpr-'+p.OBJECTID,ProjectID:p.PROJECT,Project_Status:p.CURRENT_STATUS==='Predesign'?'Planning':p.CURRENT_STATUS,
-    Ward:p.WARD,Project_Group:'DPR · '+p.ADDRESS,URL:source.dpr,reference:funding?'':reference,
-    cost:Number(p.TOTAL_BUDGET)>0?'$'+number(p.TOTAL_BUDGET)+' (DPR published budget)':'',
-    funding,fundingReference:funding?reference:'',
-    current:'DPR lists a construction start of '+schedule(p.CONSTRUCTION_START)+' and a finish of '+schedule(p.CONSTRUCTION_FINAL)+'.',
-    EditDate:p.GIS_LAST_MOD_DTTM,
-    milestones:[dprMilestone(p.CONSTRUCTION_START,'Published construction start'),dprMilestone(p.CONSTRUCTION_FINAL,'Published construction finish')].filter(Boolean)
-  }};
-}
-async function loadDpr() {
-  try {
-    const data=await geo(dprApi,{where:"CURRENT_STATUS IN ('Construction','Design','Predesign','Permitting','Close-out')",outFields:dprFields,geometryPrecision:6,orderByFields:'OBJECTID'});
-    return {records:data.features.map(dprProject),fallback:false};
-  } catch {
-    try {
-      return {records:(await get('dpr-projects.json')).features.map(dprProject),fallback:true};
-    } catch {
-      return {records:[],fallback:true};
-    }
-  }
-}
-const withCategory = (f,category) => ({...f,properties:{...prop(f),category}});
-async function loadRoadways() {
-  try {
-    const data=await geo(capitalApi,{where:"(Public_YN IS NULL OR Public_YN <> 'Yes') AND (Project_Status IS NULL OR Project_Status NOT IN ('Previously Completed','Recently Completed'))",outFields:'OBJECTID,ProjectID,URL,Project_Group,Project_Status,Ward,EditDate,EditDate_1',orderByFields:'OBJECTID'});
-    return {records:data.features,fallback:false};
-  } catch {
-    return {records:(await get('capital.json')).features,fallback:true};
-  }
-}
-async function loadCapital(scope='all') {
-  const empty={records:[],fallback:false};
-  const [notes,community,dpr,roadways,wards]=await Promise.all([
-    get('project-notes.json').catch(()=>({})),get('community-projects.json').catch(()=>({features:[]})),
-    scope==='roadways'?empty:loadDpr(),scope==='capital'?empty:loadRoadways(),get('wards.json').catch(()=>({features:[]}))
-  ]);
-  const records=roadways.records.filter(f=>prop(f).ProjectID?.trim()).map(f=>withCategory(f,'roadways'));
-  // The parks project has a manually sourced DGS budget and newsletter entry.
-  const townCenter=community.features.find(f=>prop(f).ProjectID==='Southwest Town Center Parks renovation');
-  records.push(...dpr.records.filter(f=>prop(f).ProjectID?.trim() && (!townCenter || prop(f).ProjectID!=='Southwest Town Center Park')).map(f=>withCategory(f,'capital')));
-  records.push(...community.features.map(f=>withCategory(f,prop(f).category || 'capital')).filter(f=>scope==='all' || prop(f).category===scope));
-  const rank={Construction:0,Design:1,Permitting:2,Planning:3,Paused:4};
-  records.sort((a,b)=>(rank[prop(a).Project_Status]??4)-(rank[prop(b).Project_Status]??4)
-    || Number(Boolean(notes[prop(b).ProjectID]))-Number(Boolean(notes[prop(a).ProjectID]))
-    || String(prop(a).ProjectID).localeCompare(prop(b).ProjectID));
-  return {records,notes,wards:wards.features,fallback:roadways.fallback || dpr.fallback};
-}
-async function loadFunding() {
-  const [projects,metro]=await Promise.all([loadCapital(),get('metro.json')]);
-  const records=[...projects.records,...metro.features.map(f=>withCategory(f,'metro'))].filter(f=>{
-    const {cost,funding}=projectDetails(f,projects.notes);
-    return cost || funding;
-  });
-  records.sort((a,b)=>Number(Boolean(projectDetails(b,projects.notes).funding))-Number(Boolean(projectDetails(a,projects.notes).funding))
-    || name(a).localeCompare(name(b)));
-  return {...projects,records};
-}
-function timelineEntry(f, kind, milestone) {
-  return {...f,properties:{...prop(f),timeline:{kind,...milestone}}};
-}
-async function loadTimeline() {
-  const [year,month]=todayInDC.split('-').map(Number);
-  const fiscalYear=year+Number(month>=10);
-  const plan=roadwayProjects+' AND BudgetYear >= '+fiscalYear+' AND ActualStartDate IS NULL AND ActualCompletionDate IS NULL AND ProjectStatus = 2';
-  const [capital,metro,paving,weekly]=await Promise.all([
-    loadCapital(),get('metro.json'),loadPaving(plan,'future-paving.json'),loadWeeklyPaving()
-  ]);
-  const records=[];
-  const unscheduled={period:'Timing to be announced',through:'9999-12-31',title:'No upcoming date published'};
-  const add=(f,kind,milestones)=>{
-    const remaining=(milestones || []).filter(item=>item.through>=todayInDC);
-    const phase=prop(f).Project_Status || prop(f).status;
-    if (!remaining.length && ['Planning','Design','Permitting'].includes(phase)) {
-      remaining.push(unscheduled);
-    }
-    records.push(...remaining.map(item=>timelineEntry(f,kind,item)));
-  };
-  capital.records.forEach(f=>add(f,prop(f).category,prop(f).milestones || capital.notes[prop(f).ProjectID]?.milestones));
-  metro.features.forEach(f=>add(f,'metro',prop(f).milestones));
-  const noticeIds=new Set(weekly.map(f=>prop(f).ObjectID));
-  weekly.forEach(f=>{
-    const notice=prop(f).notice;
-    const start=Date.parse(notice.fromDate), end=Date.parse(notice.through);
-    add(f,'pavement',[{through:notice.through,period:monthFormat.format(new Date(start)),title:date(start)+' to '+date(end)+' · Weather permitting'}]);
-  });
-  paving.records.filter(f=>prop(f).BudgetYear>=fiscalYear && !noticeIds.has(prop(f).ObjectID)).forEach(f=>{
-    const year=prop(f).BudgetYear;
-    records.push(timelineEntry(f,'pavement',{period:'FY '+year+' paving plan',through:year+'-09-30',title:'Planned roadway work'}));
-  });
-  records.sort((a,b)=>prop(a).timeline.through.localeCompare(prop(b).timeline.through)
-    || prop(a).timeline.period.localeCompare(prop(b).timeline.period)
-    || String(prop(a).RouteName || prop(a).ProjectID || prop(a).name).localeCompare(String(prop(b).RouteName || prop(b).ProjectID || prop(b).name)));
-  return {...capital,records,fallback:capital.fallback || paving.fallback};
-}
-async function switchView(next, text='', phase='') {
+async function switchView(next, text='', phase='', timeline={}) {
   const revision=++transition;
   requestUpdate++;
   view=next;
@@ -712,7 +531,9 @@ async function switchView(next, text='', phase='') {
   features=[];
   requestStats=[];
   snapshot=false;
-  Object.assign(filters,{text,status:projectViews.has(next) && phaseOptions.includes(phase)?phase:'',ward:'',month:'all',period:'',funding:''});
+  const schedule=timeline.schedule==='all'?'':timelineSchedules.some(([value])=>value===timeline.schedule)?timeline.schedule:(text?'':'dated');
+  Object.assign(filters,{text,status:projectViews.has(next) && phaseOptions.includes(phase)?phase:'',ward:'',month:'all',period:'',funding:'',schedule,
+    kind:Object.prototype.hasOwnProperty.call(categoryColors,timeline.kind)?timeline.kind:''});
   document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
   $('heading').textContent=views[view][0];
   $('description').textContent=views[view][2];
@@ -728,12 +549,13 @@ async function switchView(next, text='', phase='') {
   const isCurrent=()=>revision===transition;
   try {
     if (view==='requests') {
-      const [wardData]=await Promise.all([get('wards.json'),findRequestLayers()]);
+      const [wardData,layers]=await Promise.all([get('wards.json'),findRequestLayers()]);
       if (!isCurrent()) return;
       wardFeatures=wardData.features;
-      const results=await Promise.all(requestLayers.map(id=>query(requestsApi+id+'/query',statsQuery)));
+      requestLayers=layers;
+      const results=await loadRequestOverview(layers);
       if (!isCurrent()) return;
-      requestStats=results.flatMap(r=>r.features.map(f=>({...f.attributes,TOTAL:f.attributes.TOTAL ?? f.attributes.total})));
+      requestStats=results;
       await loadRequests();
       return;
     }
@@ -743,16 +565,7 @@ async function switchView(next, text='', phase='') {
     } else if (view==='funding') {
       result=await loadFunding();
     } else if (view==='pavement') {
-      const [paving,weekly]=await Promise.all([loadPaving(pavingWhere,'pavement.json'),loadWeeklyPaving()]);
-      result=paving;
-      const byId=new Map(result.records.map(f=>[prop(f).ObjectID,f]));
-      weekly.forEach(f=>{
-        const existing=byId.get(prop(f).ObjectID);
-        if (existing) prop(existing).notice=prop(f).notice;
-        else result.records.push(f);
-      });
-      const recent=f=>prop(f).ActualCompletionDate || prop(f).ActualStartDate || Date.parse(prop(f).notice?.fromDate) || 0;
-      result.records.sort((a,b)=>recent(b)-recent(a));
+      result=await loadCurrentPaving();
     } else if (view==='upcoming') {
       result=await loadTimeline();
     } else result={records:(await get('metro.json')).features};
@@ -779,4 +592,5 @@ map.on('moveend',()=>{
 const startingParams=new URLSearchParams(location.search);
 const requestedView=startingParams.get('view');
 const startingView=requestedView==='financing'?'funding':requestedView;
-switchView(Object.prototype.hasOwnProperty.call(views,startingView)?startingView:'capital',startingParams.get('q') || '',startingParams.get('phase') || '');
+switchView(Object.prototype.hasOwnProperty.call(views,startingView)?startingView:'capital',startingParams.get('q') || '',startingParams.get('phase') || '',
+  {schedule:startingParams.get('schedule'),kind:startingParams.get('kind')});
