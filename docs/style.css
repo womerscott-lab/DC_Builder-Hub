@@ -21,3 +21,25 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 .header-actions,.footer-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 18px}
 .footer-actions button{text-align:right}
 @media(max-width:420px){header{min-height:58px;height:auto;gap:12px}.header-actions{gap:0 12px}.header-actions button{font-size:14px;white-space:nowrap}.footer-actions{gap:0}.brand{font-size:18px}}
+.map-definitions{position:absolute}
+nav a{display:flex;align-items:center;white-space:nowrap;padding:13px 16px 12px;font-weight:700;color:var(--green);text-decoration:none}
+nav a:hover,nav a[aria-current="page"]{background:#e1eee6;border-radius:8px 8px 0 0}
+.key i,.phase-dot{display:inline-block;flex:none;width:12px;height:12px;border:1px solid #382e282b;border-radius:50%;background:var(--dot)}
+.pill.project-phase{gap:6px;align-items:center;background:#f0f4f1;color:var(--ink)}
+.paused-hatch,.key i.paused-hatch,.phase-dot.paused-hatch{background:repeating-linear-gradient(135deg,#ad2034 0 2px,#fff3f3 2px 5px)}
+.cluster{background:var(--cluster-color,#12644d)}
+.cluster.paused-hatch{background:repeating-linear-gradient(135deg,#ad2034 0 2px,#fff3f3 2px 5px)}
+.cluster-dark-text{color:#241716;text-shadow:0 0 3px white,0 0 3px white}
+.cluster-has-pause{border:2px dashed #ff99a4}
+.row .pause-note{color:#8c2435;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.panel-link{justify-self:start;border:0;background:none;color:var(--green);font-size:14px;font-weight:700;padding:4px 0;text-align:left;text-decoration:underline}
+.panel-link[aria-pressed="true"]{color:#932638}
+.story-shell{max-width:1016px}
+.story-list{margin:20px 0 32px}
+.story-list>h2{margin:0 0 12px}
+.story-entry{display:grid;grid-template-columns:155px minmax(0,1fr);gap:14px 24px;padding:21px 20px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.story-date{font-size:14px;font-weight:700;color:var(--muted);line-height:1.4}
+.story-entry h2,.story-entry h3{font:800 21px/1.2 Manrope,system-ui;letter-spacing:-.03em}
+.story-entry div p{margin-top:8px;line-height:1.5}
+.story-entry div p:last-child{font-size:14px}
+@media(max-width:560px){.story-entry{grid-template-columns:1fr;gap:6px;padding:16px}}

@@ -17,3 +17,5 @@ The capital map also reads the [DPR Capital Projects dataset](https://opendata.d
 The [DDOT weekly construction notice](https://ddot.dc.gov/page/weekly-construction-update-homepage) for December 11–25 supplies a selection of mapped roadway locations. The site stops showing the notice after its published end date. The source page lists the full schedule.
 
 Public map comments are posted as [GitHub issues](https://github.com/womerscott-lab/DC_Builder-Hub/issues).
+
+Buildings & parks covers District facilities and public spaces. Bus & roadways covers DDOT transportation work and mapped street utility projects. The Funding view shows published budgets and funding sources with links to agency records. The Wins and Losses pages list sourced examples of delivery, delay, and open service requests.

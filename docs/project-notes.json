@@ -62,5 +62,24 @@
         "title": "Targeted project completion"
       }
     ]
+  },
+  "Shepherd Branch Trail": {
+    "delay": "DDOT says it placed the project on hold in 2020 to acquire the land the trail needs.",
+    "original": "DDOT completed preliminary design and the feasibility study in 2019.",
+    "update": "The agency project page identifies property acquisition as the reason for the hold.",
+    "pauseReference": "https://shepherd-branch-trail-dcgis.hub.arcgis.com/"
+  },
+  "Macomb Street NW Reconstruction": {
+    "delay": "DDOT says it suspended work after receiving public requests at the 30% design stage.",
+    "pauseReference": "https://macombstnw.ddot.dc.gov/"
+  },
+  "Broad Branch Road NW Environmental Assessment": {
+    "delay": "DDOT lists both design and construction as pending funding availability.",
+    "original": "Final environmental assessment and Finding of No Significant Impact issued March 16, 2021.",
+    "pauseReference": "https://ddot-cp-broad-branch-ea-dcgis.hub.arcgis.com/"
+  },
+  "K Street Transitway": {
+    "update": "DDOT’s project page describes the project as on hold indefinitely.",
+    "pauseReference": "https://ddot-cp-k-st-transitway-dcgis.hub.arcgis.com/"
   }
 }
