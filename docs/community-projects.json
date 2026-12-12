@@ -26,7 +26,9 @@
             "period": "Spring 2027",
             "title": "Anticipated completion"
           }
-        ]
+        ],
+        "funding": "DPR lists the capital budget as the funding source. Its inventory lists $3.5 million, while the DGS project page lists $6 million.",
+        "fundingReference": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Recreation_WebMercator/MapServer/0/query?where=OBJECTID%3D13501&outFields=PROJECT%2CTOTAL_BUDGET%2CFUNDING_SOURCE_PROJECT&returnGeometry=false&f=pjson"
       }
     },
     {

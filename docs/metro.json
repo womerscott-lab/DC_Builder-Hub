@@ -36,7 +36,9 @@
             "period": "Apr–Jun 2030",
             "title": "Targeted construction completion"
           }
-        ]
+        ],
+        "funding": "District of Columbia appropriations across four fiscal years.",
+        "fundingReference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
       }
     },
     {
@@ -99,7 +101,9 @@
             "period": "Jul–Sep 2030",
             "title": "Targeted start of bus service"
           }
-        ]
+        ],
+        "funding": "District of Columbia appropriations fund preliminary design. WMATA lists final design and construction funding as a later milestone.",
+        "fundingReference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
       }
     },
     {
@@ -127,7 +131,9 @@
             "period": "2027",
             "title": "Anticipated completion"
           }
-        ]
+        ],
+        "funding": "A Federal Transit Administration grant funds part of the project. WMATA’s announcement does not specify the grant amount.",
+        "fundingReference": "https://www.wmata.com/news/northern-bus-garage-groundbreaking.html"
       }
     },
     {

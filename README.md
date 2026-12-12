@@ -11,3 +11,9 @@ The street map is a December 2026 snapshot of DC Open Data [Roadway Block](https
 Street names and label positions in `docs/dc-street-labels.json` come from the Roadway Block dataset. Each entry records the name, latitude, longitude, rotation in degrees, and minimum zoom.
 
 The Upcoming work view combines published project milestones and [PaveDC](https://pavedc.ddot.dc.gov/) fiscal-year roadway plans. Milestone notes and locations are sourced from agency project pages and supplemented by the [Ward 6 newsletter](https://www.charlesallenward6.com/newsroom) and the [Mayor’s newsletter archive](https://mayor.dc.gov/newsroom?field_release_type_tid=13). The site shows undated planning entries separately within the same timeline.
+
+The capital map also reads the [DPR Capital Projects dataset](https://opendata.dc.gov/datasets/7eb8f7b4b6414fae80a1962b985a8ae2). DPR funding categories and project budgets come from the published records. The local DPR file is a December 2026 fallback.
+
+The [DDOT weekly construction notice](https://ddot.dc.gov/page/weekly-construction-update-homepage) for December 11–25 supplies a selection of mapped roadway locations. The site stops showing the notice after its published end date. The source page lists the full schedule.
+
+Public map comments are posted as [GitHub issues](https://github.com/womerscott-lab/DC_Builder-Hub/issues).

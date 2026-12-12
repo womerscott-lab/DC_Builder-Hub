@@ -6,12 +6,12 @@
 <meta name="description" content="Explore capital projects, 311 requests, pavement work, and Metro improvements in Washington, DC.">
 <title>DC Works Map</title>
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script src="leaflet.js" defer></script>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </head>
 <body>
-<header><a class="brand" href="./"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a><button id="sources">Data sources</button></header>
+<header><a class="brand" href="./"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a><div class="header-actions"><button id="sources">Data sources</button><button id="comments">Comments</button></div></header>
 <main>
 <section class="intro"><div class="location">WASHINGTON, DC</div><h1>What’s happening<br>in your neighborhood?</h1><p>Explore public works, service requests, street paving, and Metro improvements across the District.</p></section>
 <nav id="tabs" aria-label="Map views"></nav>
@@ -19,7 +19,7 @@
 <aside><div class="panel-head"><h2 id="heading"></h2><p id="description"></p><div id="filters"></div><div id="summary"></div></div><div id="list" aria-live="polite"></div></aside>
 <div class="map-panel"><div id="map" aria-label="Interactive map of Washington, DC"></div><button id="reset">Reset map</button><p id="map-status" role="status"><span>Loading the street map.</span> If the map stays blank in Firefox, <a href="./?map=refresh">reload the map</a> or try another browser.</p><div id="legend"></div></div>
 </section>
-<footer><span>DC Works Map · Independent public information tool</span><button id="footer-sources">Coverage and sources</button></footer>
+<footer><span>DC Works Map · Independent public information tool</span><div class="footer-actions"><button id="records">Project records and funding</button><button id="footer-sources">Coverage and sources</button></div></footer>
 </main>
 <dialog id="dialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div id="dialog-content"></div></dialog>
 </body>

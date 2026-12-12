@@ -17,3 +17,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 .street-label span{display:block;-webkit-text-stroke:3px #fff;paint-order:stroke fill}
 .timeline-group h3{position:sticky;top:0;z-index:1;padding:8px 12px;background:#edf3ee;color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}
 .timeline-group + .timeline-group{margin-top:12px}
+.leaflet-overlay-pane svg path.paving-hit{pointer-events:stroke}
+.header-actions,.footer-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 18px}
+.footer-actions button{text-align:right}
+@media(max-width:420px){header{min-height:58px;height:auto;gap:12px}.header-actions{gap:0 12px}.header-actions button{font-size:14px;white-space:nowrap}.footer-actions{gap:0}.brand{font-size:18px}}
