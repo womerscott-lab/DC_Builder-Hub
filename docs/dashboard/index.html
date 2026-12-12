@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A one-page overview of DC projects, construction phases, recent 311 requests, paving, and funding.">
+<meta name="description" content="A one-page overview of DC projects, construction phases, 311, and approved District and DC Water capital budgets.">
 <title>Dashboard | DC Works Map</title>
-<link rel="stylesheet" href="../style.css?v=8">
-<script src="../data.js?v=1" defer></script>
-<script src="dashboard.js?v=1" defer></script>
+<link rel="stylesheet" href="../style.css?v=9">
+<script src="../data.js?v=2" defer></script>
+<script src="dashboard.js?v=2" defer></script>
 </head>
 <body class="dashboard-page">
 <header><a class="brand" href="../"><span class="mark" aria-hidden="true">✦<i></i><i></i></span>DC Works Map</a></header>
@@ -19,10 +19,42 @@
   </section>
   <nav aria-label="Site pages"><a href="../">Map</a><a href="./" aria-current="page">Dashboard</a><a href="../wins/">Wins</a><a href="../losses/">Losses</a></nav>
   <section class="scorecards" aria-label="District work at a glance">
-    <article class="scorecard"><h2>Projects tracked</h2><strong id="project-count">…</strong><p>Buildings, parks, roadways, and selected Metro work</p></article>
+    <article class="scorecard"><h2>Projects tracked</h2><strong id="project-count">…</strong><p>District projects, <a href="../?view=infrastructure">major infrastructure</a>, and selected Metro work</p></article>
     <article class="scorecard"><h2>In construction</h2><strong id="construction-count">…</strong><p>Projects with construction as their published phase</p></article>
     <article class="scorecard"><h2>Paused projects</h2><strong id="paused-count">…</strong><p><a href="../?view=roadways&amp;phase=Paused">Review pauses and sources</a></p></article>
     <article class="scorecard"><h2>311 requests closed</h2><strong id="closed-count">…</strong><p id="requests-count">Requests reported in the past 30 days</p></article>
+  </section>
+  <section class="scorecard capital-budget" aria-labelledby="budget-heading">
+    <h2 id="budget-heading">Capital budgets</h2>
+    <div class="budget-grid">
+      <div>
+        <h3>District of Columbia</h3>
+        <p><strong>$2.95 billion</strong> in new FY 2027 funding</p>
+        <p>$11.76 billion planned for FY 2027–2032</p>
+        <p>FY 2027 includes $772.8 million for DDOT, $374.3 million for DC’s contribution to Metro capital work, and $95.2 million for DPR.</p>
+        <p><a href="https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=64">Approved District capital plan</a></p>
+      </div>
+      <div>
+        <h3>DC Water</h3>
+        <p><strong>$1.07 billion</strong> in FY 2027 planned payments</p>
+        <p>$9.69 billion planned for FY 2026–2035</p>
+        <p>FY 2027 includes $274.6 million for drinking water, $127.5 million for wastewater treatment, and $35.8 million for the Washington Aqueduct.</p>
+        <p><a href="https://www.dcwater.com/budget-and-financial-planning">Approved DC Water budgets</a></p>
+      </div>
+    </div>
+    <details>
+      <summary>See how four projects and programs fit into the budgets</summary>
+      <p>The District figures are new funding allocations. DC Water reports planned payments. Project totals cover the full project or program and can include earlier or later years. The plans cover more work than this map tracks.</p>
+      <table class="budget-table">
+        <thead><tr><th scope="col">Project or program</th><th scope="col">FY 2027 plan</th><th scope="col">Full cost or budget</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><a href="../?view=infrastructure&amp;q=H+Street+NE+Bridge+Rehabilitation">H Street NE Bridge</a><small><a href="https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=383">District · 100498</a></small></th><td>$0 new funding<small>$71 million in FY 2028–29</small></td><td>$122.0 million<small>Estimated full funding cost</small></td></tr>
+          <tr><th scope="row"><a href="../?view=roadways&amp;q=11th+Street+Bridge+Park">11th Street Bridge Park</a><small><a href="https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=386">District · 100535</a></small></th><td>$8.5 million<small>New funding for design</small></td><td>$101.2 million<small>Estimated full funding cost</small></td></tr>
+          <tr><th scope="row"><a href="../?view=infrastructure&amp;q=Blue+Plains+Headworks+Upgrades">Blue Plains Headworks Upgrades</a><small><a href="https://www.dcwater.com/sites/default/files/document/2026-05/documents/FY%202027%20Approved%20Budget_Capital%20Improvement%20Program.pdf#page=15">DC Water · BC</a></small></th><td>$12.1 million<small>Planned payments</small></td><td>$42.4 million<small>Lifetime budget</small></td></tr>
+          <tr><th scope="row"><a href="../?view=infrastructure&amp;q=Lead+Free+DC">Lead Free DC</a><small><a href="https://www.dcwater.com/sites/default/files/document/2026-05/documents/FY%202027%20Approved%20Budget_Capital%20Improvement%20Program.pdf#page=41">DC Water · Lead Free DC program</a></small></th><td>$132.8 million<small>Planned payments</small></td><td>$1.78 billion<small>Lifetime budget</small></td></tr>
+        </tbody>
+      </table>
+    </details>
   </section>
   <div class="dashboard-grid">
     <section class="scorecard">
@@ -44,7 +76,7 @@
     <section class="scorecard">
       <h2>Funding</h2>
       <p id="funding-count">Loading published budgets and sources…</p>
-      <p><a href="../?view=funding">Browse funding records</a></p>
+      <p><a href="../?view=funding">Browse funding records</a> · <a href="../?view=funding&amp;kind=infrastructure">Infrastructure funding</a></p>
     </section>
   </div>
   <section class="dashboard-outcomes" aria-label="Project outcomes">

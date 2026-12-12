@@ -3,6 +3,7 @@
 const source = {
   capital: 'https://dpr.dc.gov/page/construction-updates',
   roadways: 'https://projects.ddot.dc.gov/',
+  infrastructure: 'https://www.dcwater.com/projects',
   requests: 'https://opendata.dc.gov/datasets/9e20d724fddb4b47bc361c45dec3dd93',
   pavement: 'https://pavedc.ddot.dc.gov/',
   weekly: 'https://ddot.dc.gov/page/weekly-construction-update-homepage',
@@ -117,6 +118,14 @@ async function loadDpr() {
   }
 }
 const withCategory = (f,category) => ({...f,properties:{...prop(f),category}});
+const infrastructureTypes = [['bridge','Bridges'],['drinking-water','Drinking water'],['wastewater','Wastewater']];
+function classifyRoadway(f) {
+  const {ProjectID:name,Project_Group:group}=prop(f);
+  const bridge=/\bbridges?\b/i.test(name) &&
+    (group==='Bridge & Highway Project' || /approach bridges/i.test(name)) &&
+    name!=='11th Street Bridge Park';
+  return bridge ? {...f,properties:{...prop(f),category:'infrastructure',infrastructureType:'bridge'}} : withCategory(f,'roadways');
+}
 async function loadRoadways() {
   try {
     const data=await geo(capitalApi,{where:"(Public_YN IS NULL OR Public_YN <> 'Yes') AND (Project_Status IS NULL OR Project_Status NOT IN ('Previously Completed','Recently Completed'))",outFields:'OBJECTID,ProjectID,URL,Project_Group,Project_Status,Ward,EditDate,EditDate_1',orderByFields:'OBJECTID'});
@@ -127,11 +136,14 @@ async function loadRoadways() {
 }
 async function loadCapital(scope='all') {
   const empty={records:[],fallback:false};
-  const [notes,community,dpr,roadways,wards]=await Promise.all([
+  const [notes,community,dpr,roadways,wards,infrastructure]=await Promise.all([
     get('project-notes.json').catch(()=>({})),get('community-projects.json').catch(()=>({features:[]})),
-    scope==='roadways'?empty:loadDpr(),scope==='capital'?empty:loadRoadways(),get('wards.json').catch(()=>({features:[]}))
+    scope==='all' || scope==='capital'?loadDpr():empty,
+    scope==='capital'?empty:loadRoadways(),get('wards.json').catch(()=>({features:[]})),
+    scope==='all' || scope==='infrastructure'?get('infrastructure-projects.json'):{features:[]}
   ]);
-  const records=roadways.records.filter(f=>prop(f).ProjectID?.trim()).map(f=>withCategory(f,'roadways'));
+  const records=roadways.records.filter(f=>prop(f).ProjectID?.trim()).map(classifyRoadway)
+    .filter(f=>scope==='all' || prop(f).category===scope);
   // The parks project has a manually sourced DGS budget and newsletter entry.
   const townCenter=community.features.find(f=>prop(f).ProjectID==='Southwest Town Center Parks renovation');
   const parks=dpr.records.filter(f=>prop(f).ProjectID?.trim() && (!townCenter || prop(f).ProjectID!=='Southwest Town Center Park'));
@@ -143,8 +155,9 @@ async function loadCapital(scope='all') {
     return project;
   }));
   records.push(...community.features.map(f=>withCategory(f,prop(f).category || 'capital')).filter(f=>scope==='all' || prop(f).category===scope));
-  const rank={Construction:0,Design:1,Permitting:2,Planning:3,Paused:4};
-  records.sort((a,b)=>(rank[prop(a).Project_Status]??4)-(rank[prop(b).Project_Status]??4)
+  records.push(...infrastructure.features.map(f=>withCategory(f,'infrastructure')));
+  const rank={Construction:0,Ongoing:1,Design:2,Permitting:3,Planning:4,Paused:5};
+  records.sort((a,b)=>(rank[prop(a).Project_Status]??5)-(rank[prop(b).Project_Status]??5)
     || Number(Boolean(notes[prop(b).ProjectID]))-Number(Boolean(notes[prop(a).ProjectID]))
     || String(prop(a).ProjectID).localeCompare(prop(b).ProjectID));
   return {records,notes,wards:wards.features,fallback:roadways.fallback || dpr.fallback};

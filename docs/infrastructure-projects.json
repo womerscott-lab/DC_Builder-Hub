@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-77.045, 38.881] },
+      "properties": {
+        "OBJECTID": "dcw-potomac-tunnel",
+        "ProjectID": "Potomac River Tunnel",
+        "Project_Status": "Construction",
+        "Ward": "2",
+        "Project_Group": "DC Water · West Potomac Park work site",
+        "infrastructureType": "wastewater",
+        "URL": "https://www.dcwater.com/projects/potomac-river-tunnel-project",
+        "reference": "https://www.dcwater.com/about-dc-water/media/news/emily-takes-mary-soon-begin-tunneling-through-rock-breakthrough-potomac",
+        "cost": "$819 million project figure published by DC Water on December 3, 2026.",
+        "budget": "The FY 2027 utility plan shows $210.266 million in planned payments for the broader Potomac Long Term Control Plan (CZ), which includes tunnel-related work.",
+        "fundingReference": "https://www.dcwater.com/sites/default/files/document/2026-05/documents/FY%202027%20Approved%20Budget_Capital%20Improvement%20Program.pdf#page=21",
+        "current": "DC Water expects to complete the tunnel in 2030.",
+        "update": "On December 3, 2026, DC Water reported that excavation had begun on the south section. The tunnel will collect combined sewage and stormwater for treatment at Blue Plains.",
+        "milestones": [{"through":"2030-12-31","period":"2030","title":"Expected tunnel completion"}]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-77.032, 38.938] },
+      "properties": {
+        "OBJECTID": "dcw-piney-branch-tunnel",
+        "ProjectID": "Piney Branch Tunnel",
+        "Project_Status": "Construction",
+        "Ward": "4",
+        "Project_Group": "DC Water · Piney Branch Parkway NW",
+        "infrastructureType": "wastewater",
+        "URL": "https://www.dcwater.com/projects/piney-branch-tunnel",
+        "reference": "https://www.dcwater.com/about-dc-water/media/news/traffic-advisory-expect-delays-piney-branch-parkway-due-tunnel-project",
+        "current": "DC Water lists tunnel construction from summer 2026 through 2029.",
+        "update": "DC Water’s December 2026 notice describes active construction near 17th Street NW. The tunnel will reduce sewage and stormwater overflows into Piney Branch and Rock Creek.",
+        "milestones": [{"through":"2029-12-31","period":"2029","title":"Expected tunnel completion"}]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-77.018, 38.814] },
+      "properties": {
+        "OBJECTID": "dcw-blue-plains-headworks",
+        "ProjectID": "Blue Plains Headworks Upgrades",
+        "Project_Status": "Ongoing",
+        "Ward": "8",
+        "Project_Group": "DC Water · Blue Plains Advanced Wastewater Treatment Plant",
+        "infrastructureType": "wastewater",
+        "URL": "https://www.dcwater.com/about-dc-water/what-we-do/wastewater-treatment/blue-plains",
+        "cost": "$42.411 million lifetime budget for Headworks Influent Structures (BC).",
+        "budget": "$12.139 million in planned FY 2027 payments in DC Water’s approved plan.",
+        "fundingReference": "https://www.dcwater.com/sites/default/files/document/2026-05/documents/FY%202027%20Approved%20Budget_Capital%20Improvement%20Program.pdf#page=15",
+        "current": "The approved FY 2027 capital program lists completion in 2028.",
+        "update": "The capital program lists work as ongoing. It covers upgrades where incoming wastewater enters the treatment plant.",
+        "milestones": [{"through":"2028-12-31","period":"2028","title":"Completion in the capital program"}]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-76.979, 38.898] },
+      "properties": {
+        "OBJECTID": "dcw-atlas-water-mains",
+        "ProjectID": "Atlas District, Capitol Hill & Kingman Park Water Main Replacement",
+        "Project_Status": "Construction",
+        "Ward": "6, 7",
+        "Project_Group": "DC Water · Atlas District, Capitol Hill and Kingman Park",
+        "infrastructureType": "drinking-water",
+        "URL": "https://www.dcwater.com/projects/small-diameter-water-main-replacement-project-atlas-district-capitol-hill-and-kingman-park",
+        "current": "DC Water’s public schedule shows a late September 2025 start and September 2028 completion.",
+        "update": "The project replaces older water mains, eligible lead service lines, hydrants, and valves. See the agency’s map for the streets affected.",
+        "milestones": [{"through":"2028-09-30","period":"September 2028","title":"Scheduled construction completion"}]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-77.072, 38.911] },
+      "properties": {
+        "OBJECTID": "dcw-georgetown-water-mains",
+        "ProjectID": "Georgetown, Burleith & Hillandale Water Main Replacement",
+        "Project_Status": "Construction",
+        "Ward": "2",
+        "Project_Group": "DC Water · Georgetown, Burleith and Hillandale",
+        "infrastructureType": "drinking-water",
+        "URL": "https://www.dcwater.com/projects/small-diameter-water-main-replacement-project-georgetown-burleith-and-hillandale",
+        "current": "DC Water’s public schedule shows an October 2024 start and January 2028 completion.",
+        "update": "Crews are replacing aging water mains and restoring affected streets. The agency’s page identifies affected blocks.",
+        "milestones": [{"through":"2028-01-31","period":"January 2028","title":"Scheduled construction completion"}]
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "OBJECTID": "dcw-lead-free",
+        "ProjectID": "Lead Free DC",
+        "Project_Status": "Ongoing",
+        "Project_Group": "DC Water · District-wide program",
+        "infrastructureType": "drinking-water",
+        "URL": "https://www.dcwater.com/resources/lead",
+        "reference": "https://www.dcwater.com/LFDCDashboard",
+        "cost": "$1.783 billion lifetime budget for the Lead Free DC program.",
+        "budget": "$132.752 million in planned FY 2027 payments in DC Water’s approved plan.",
+        "fundingReference": "https://www.dcwater.com/sites/default/files/document/2026-05/documents/FY%202027%20Approved%20Budget_Capital%20Improvement%20Program.pdf#page=41",
+        "update": "The program replaces lead and galvanized-iron service lines across the District. Use DC Water’s project information to check an individual address."
+      }
+    }
+  ]
+}

@@ -43,6 +43,10 @@
     ]
   },
   "H Street NE Bridge Rehabilitation": {
+    "cost": "$121.995 million estimated full funding cost for District project 100498.",
+    "budget": "The District’s FY 2027–2032 plan lists $71 million in new allotments for project 100498, scheduled for FY 2028 ($61 million) and FY 2029 ($10 million).",
+    "funding": "District bonds and federal transportation funding. New allotments in the six-year plan are listed under District bonds.",
+    "fundingReference": "https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=383",
     "current": "DDOT lists an anticipated construction contract award in the first quarter of 2027 and project completion in 2033.",
     "update": "DDOT’s bridge schedule lists a design contract target for the fourth quarter of 2026. The bridge project is separate from roadway resurfacing at 3rd and 4th Streets NE.",
     "milestones": [
@@ -62,6 +66,12 @@
         "title": "Targeted project completion"
       }
     ]
+  },
+  "11th Street Bridge Park": {
+    "cost": "$101.188 million estimated full funding cost for District project 100535.",
+    "budget": "$8.5 million in new FY 2027 District funding for design.",
+    "funding": "District bonds, pay-as-you-go funding, utility financing, and private contributions.",
+    "fundingReference": "https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=386"
   },
   "Shepherd Branch Trail": {
     "delay": "DDOT says it placed the project on hold in 2020 to acquire the land the trail needs.",

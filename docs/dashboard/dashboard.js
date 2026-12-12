@@ -26,7 +26,9 @@ function showProjects(records,metroRecords) {
   setText('construction-count',number(phases.filter(phase=>phase==='Construction').length));
   setText('paused-count',number(phases.filter(phase=>phase==='Paused').length));
   const buildings=records.filter(f=>prop(f).category==='capital').length;
-  setText('project-mix',number(buildings)+' buildings and parks · '+number(records.length-buildings)+' roadways · '+number(metroRecords.length)+' Metro');
+  const infrastructure=records.filter(f=>prop(f).category==='infrastructure').length;
+  const roadways=records.filter(f=>prop(f).category==='roadways').length;
+  setText('project-mix',number(buildings)+' buildings and parks · '+number(roadways)+' bus and roadway projects · '+number(infrastructure)+' major infrastructure projects · '+number(metroRecords.length)+' Metro projects');
   byId('phase-bars').replaceChildren(...groups.map(([label,count,color])=>{
     const row=document.createElement('li');
     const heading=document.createElement('span');

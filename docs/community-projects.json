@@ -76,7 +76,8 @@
             "title": "Jan 29 · Permit expiration"
           }
         ],
-        "category": "roadways"
+        "category": "infrastructure",
+        "infrastructureType": "drinking-water"
       }
     }
   ]

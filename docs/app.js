@@ -9,7 +9,8 @@ const newsletters = {
 };
 const views = {
   capital: ['Buildings & parks', '▦', 'Explore District buildings, recreation facilities, parks, and public sites.'],
-  roadways: ['Bus & roadways', '≋', 'Explore bus priority, bridges, street redesigns, bike lanes, and trails.'],
+  roadways: ['Bus & roadways', '≋', 'Explore bus priority, street redesigns, bike lanes, and trails.'],
+  infrastructure: ['Infrastructure', '◆', 'Find bridge projects and selected drinking water and wastewater work. District-wide programs appear in the list.'],
   funding: ['Funding', '$', 'Browse published budgets and funding sources. Select a project for the supporting records.'],
   requests: ['311 requests', '◉', 'See 30 days of service requests across DC. Select a ward or zoom in to see individual records.'],
   pavement: ['Pavement repairs', '▰', 'Browse DDOT paving by month. Hover or tap near a colored segment for details.'],
@@ -20,10 +21,10 @@ const colors = {
   Planning:'#885e19', Design:'#a86562', Permitting:'#e5213c', Permitted:'#e5213c',
   Construction:'#d66718', 'Substantial completion':'#f2c33c', 'Close-out':'#f2c33c', Paused:'#ad2034',
   Closed:'#10634f', Open:'#a14537', Completed:'#10634f', Underway:'#a14537', Estimated:'#124ecc',
-  Other:'#626d77', Metro:'#694895'
+  Ongoing:'#256782', Other:'#626d77', Metro:'#694895'
 };
-const categoryColors = {capital:'#10634f', roadways:'#2b6477', pavement:colors.Estimated, metro:colors.Metro};
-const projectViews = new Set(['capital','roadways']);
+const categoryColors = {capital:'#10634f', roadways:'#2b6477', infrastructure:'#a04e24', pavement:colors.Estimated, metro:colors.Metro};
+const projectViews = new Set(['capital','roadways','infrastructure']);
 const phaseOptions = ['Planning','Design','Permitting','Permitted','Construction','Substantial completion','Close-out','Paused','Unspecified'];
 const phaseLegend = [
   ['Planning',colors.Planning], ['Design',colors.Design], ['Permitting / permitted',colors.Permitting],
@@ -46,7 +47,7 @@ let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pause
 let features = [], visible = [], wardFeatures = [], requestStats = [], detailByName = {}, snapshot = false;
 let streetLabels = [];
 const timelineSchedules = [['dated','Dated milestones'],['fiscal','Fiscal-year paving plans'],['undated','Timing to be announced']];
-const filters = {text:'', status:'', ward:'', month:'all', period:'', funding:'', schedule:'', kind:''};
+const filters = {text:'', status:'', ward:'', month:'all', period:'', funding:'', schedule:'', kind:'', infrastructureType:''};
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => /^https:\/\//i.test(url || '') ? '<a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(label)+'</a>' : '';
 async function loadBasemap() {
@@ -127,6 +128,7 @@ function status(f) {
 }
 const paused = f => projectViews.has(recordView(f)) && status(f)==='Paused';
 const categoryView = () => view==='upcoming' || view==='funding';
+const infrastructureLabel = f => infrastructureTypes.find(([type])=>type===prop(f).infrastructureType)?.[1];
 function color(f) {
   if (paused(f)) return colors.Paused;
   return categoryView() ? categoryColors[recordView(f)] : view==='metro' ? colors.Metro : colors[status(f)] || colors.Other;
@@ -141,7 +143,7 @@ function subtitle(f) {
   if (kind==='requests') return [p.STREETADDRESS, date(p.ADDDATE)].filter(Boolean).join(' · ');
   if (kind==='pavement') return [pavingLocation(p), p.timeline?.title || date(pavementDate(p))].filter(Boolean).join(' · ');
   if (p.timeline) return [p.timeline.title, wardName(p.Ward), p.Project_Group].filter(Boolean).join(' · ');
-  return [wardName(p.Ward),p.Project_Group].filter(Boolean).join(' · ');
+  return [infrastructureLabel(f),wardName(p.Ward),p.Project_Group].filter(Boolean).join(' · ');
 }
 function reset() { map.fitBounds(dc,{padding:[10,10],animate:false}); }
 reset();
@@ -165,6 +167,7 @@ function showDialog(html) {
 function showSources() {
   showDialog('<h2>Coverage and sources</h2><ul>'+
     '<li>'+link(source.roadways,'DDOT Projects and Programs')+' supplies public transportation project boundaries and phases. Costs, schedule milestones, and documented delays appear where verified on agency pages.</li>'+
+    '<li>'+link(source.infrastructure,'DC Water project pages')+' and its '+link('https://www.dcwater.com/budget-and-financial-planning','capital plan')+' supply selected drinking water and wastewater records reviewed in December 2026. Water pins show approximate sites. District-wide programs are listed without a pin.</li>'+
     '<li>'+link(source.requests,'DC Open Data 311')+' supplies recent public requests and resolution dates. Counts include unmapped records. Individual results show the newest 500 matches within the selected area.</li>'+
     '<li>'+link(source.pavement,'DDOT PaveDC')+' supplies roadway plans. The Pavement repairs month uses actual completion or start when available and estimated dates otherwise. Short-term schedules and weather changes appear in the '+link(source.weekly,'DDOT weekly construction update')+'.</li>'+
     '<li>'+link(source.dpr,'DPR construction updates')+' link to the DGS pages for park and recreation projects. Active parks and recreation projects, budgets, and funding categories also come from the '+link('https://opendata.dc.gov/datasets/7eb8f7b4b6414fae80a1962b985a8ae2','DPR Capital Projects dataset')+'.</li>'+
@@ -201,7 +204,10 @@ function makeFilters() {
   const wards = Array.from({length:8},(_,i)=>[String(i+1),'Ward '+(i+1)]);
   const search = '<input type="search" id="search" aria-label="Search '+views[view][0]+'" value="'+safe(filters.text)+'" placeholder="'+(view==='requests'?'Search loaded requests':'Search '+views[view][0].toLowerCase())+'">';
   let second = '';
-  if (projectViews.has(view)) second = '<select id="phase" aria-label="Project phase">'+options(phaseOptions.map(s=>[s,s]),'All phases',filters.status)+'</select>';
+  if (projectViews.has(view)) {
+    const phases=view==='infrastructure'?[...phaseOptions,'Ongoing']:phaseOptions;
+    second = '<select id="phase" aria-label="Project phase">'+options(phases.map(s=>[s,s]),'All phases',filters.status)+'</select>';
+  }
   if (view==='funding') second = '<select id="funding-type" aria-label="Funding records">'+options([['source','Known funding source'],['budget','Budget only']],'All funding records',filters.funding)+'</select>';
   if (view==='requests') second = '<select id="phase" aria-label="Request status">'+options([['Open','Open'],['Closed','Closed'],['other','Other statuses']],'All statuses',filters.status)+'</select>';
   if (view==='pavement') {
@@ -213,15 +219,22 @@ function makeFilters() {
     second = '<select id="month" aria-label="Paving month">'+[['all','All plan segments'],...[...months].sort().map(m=>[m,new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))]),['undated','No published month']].map(([v,l])=>'<option value="'+v+'"'+(v===filters.month?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   }
   const ward = '<select id="ward" aria-label="Ward">'+options(wards,'All wards',filters.ward)+'</select>';
-  const timelineControls = '<div class="controls">'+ward+'<select id="work-type" aria-label="Work type">'+
-    options(Object.keys(categoryColors).map(kind=>[kind,views[kind][0]]),'All work types',filters.kind)+'</select></div>'+
+  const workTypes=Object.keys(categoryColors).filter(kind=>view!=='funding' || kind!=='pavement');
+  const workTypeControl='<select id="work-type" aria-label="Work type">'+
+    options(workTypes.map(kind=>[kind,views[kind][0]]),'All work types',filters.kind)+'</select>';
+  const timelineControls = '<div class="controls">'+ward+workTypeControl+'</div>'+
     '<div class="controls"><select id="schedule" aria-label="Schedule type">'+options(timelineSchedules,'All schedules',filters.schedule)+
     '</select><select id="period" aria-label="Timeline period"></select></div>';
-  const tools = view==='funding' ? '<button type="button" class="panel-link" id="funding-help">Find contracts and public records</button>' :
+  const tools = view==='funding' ? '<a class="panel-link" href="dashboard/#budget-heading">See the approved capital budgets</a>'+
+    '<button type="button" class="panel-link" id="funding-help">Find contracts and public records</button>' :
     projectViews.has(view) && features.some(paused) ? '<button type="button" class="panel-link" id="paused-filter" aria-pressed="false">Show paused projects</button>' : '';
-  $('filters').innerHTML = search+(view==='upcoming'?timelineControls:'<div class="controls">'+(view==='metro'?'':ward)+second+'</div>')+tools;
+  const infrastructureControl=view==='infrastructure'?'<select id="infrastructure-type" aria-label="Infrastructure type">'+
+    options(infrastructureTypes,'All infrastructure types',filters.infrastructureType)+'</select>':'';
+  $('filters').innerHTML = search+infrastructureControl+(view==='funding'?workTypeControl:'')+
+    (view==='upcoming'?timelineControls:'<div class="controls">'+(view==='metro'?'':ward)+second+'</div>')+tools;
   $('search').oninput = event => { filters.text=event.target.value; page=60; redraw(); };
   if ($('phase')) $('phase').onchange = event => setPhase(event.target.value);
+  if ($('infrastructure-type')) $('infrastructure-type').onchange = event => { filters.infrastructureType=event.target.value; page=60; redraw(); };
   if ($('funding-type')) $('funding-type').onchange = event => { filters.funding=event.target.value; page=60; redraw(); };
   if ($('funding-help')) $('funding-help').onclick=showRecords;
   if ($('paused-filter')) {
@@ -230,10 +243,10 @@ function makeFilters() {
   }
   if ($('month')) $('month').onchange = event => { filters.month=event.target.value; page=60; redraw(); };
   if ($('period')) $('period').onchange = event => setPeriod(event.target.value);
+  if ($('work-type')) $('work-type').onchange = event => setWorkFilter('kind',event.target.value);
   if ($('schedule')) {
     refreshPeriods();
-    $('schedule').onchange = event => setTimelineFilter('schedule',event.target.value);
-    $('work-type').onchange = event => setTimelineFilter('kind',event.target.value);
+    $('schedule').onchange = event => setWorkFilter('schedule',event.target.value);
   }
   if ($('ward')) $('ward').onchange = event => setWard(event.target.value);
 }
@@ -246,11 +259,11 @@ function refreshPeriods() {
   if (!periods.includes(filters.period)) filters.period='';
   $('period').innerHTML=options(periods.map(period=>[period,period]),'All periods',filters.period);
 }
-function setTimelineFilter(key,value) {
+function setWorkFilter(key,value) {
   filters[key]=value;
   page=60;
   $('list').scrollTop=0;
-  refreshPeriods();
+  if (view==='upcoming') refreshPeriods();
   redraw();
 }
 function setPhase(phase) {
@@ -285,6 +298,8 @@ function detail(f) {
   let fields, url;
   if (projectViews.has(kind) || kind==='metro') {
     fields = [['Phase',status(f)],['Location',[wardName(p.Ward),p.Project_Group].filter(Boolean).join(' · ')],['Published cost',additional.cost || unpublished],['Funding sources',additional.funding || 'No funding source verified'],['Earlier schedule',additional.original || unpublished],['Current schedule',additional.current || unpublished],[paused(f)?'Why paused':'Schedule changes or delays',additional.delay || 'No reason verified in the records reviewed'],['Latest update',additional.update || (p.EditDate_1 || p.EditDate ? 'Map record edited '+date(Math.max(p.EditDate_1||0,p.EditDate||0)) : unpublished)]];
+    if (p.infrastructureType) fields.splice(1,0,['Infrastructure type',infrastructureLabel(f)]);
+    if (additional.budget) fields.splice(p.infrastructureType?4:3,0,['Budget plan',additional.budget]);
     url = additional.url || p.URL || source[kind];
   } else if (kind==='requests') {
     fields = [['Request number',p.SERVICEREQUESTID],['Status',status(f)],['Location',p.STREETADDRESS],['Agency',p.ORGANIZATIONACRONYM],['Reported',date(p.ADDDATE)],['Due',date(p.SERVICEDUEDATE)],['Resolution date',date(p.RESOLUTIONDATE) || 'No resolution date in the feed']];
@@ -445,8 +460,10 @@ function redraw() {
     const p=prop(f);
     if (term && ![name(f),subtitle(f),p.SERVICEREQUESTID,p.RouteName].some(v=>(' '+searchText(v)).includes(' '+term))) return false;
     if (!wardMatch(p.Ward || p.WARD,filters.ward)) return false;
+    if (view==='infrastructure' && filters.infrastructureType && p.infrastructureType!==filters.infrastructureType) return false;
     if (filters.status==='other' ? ['Open','Closed'].includes(status(f)) : filters.status && status(f)!==filters.status) return false;
-    if (view==='funding' && filters.funding && (projectDetails(f).funding?'source':'budget')!==filters.funding) return false;
+    if (view==='funding' && ((filters.kind && recordView(f)!==filters.kind) ||
+      (filters.funding && (projectDetails(f).funding?'source':'budget')!==filters.funding))) return false;
     if (view==='upcoming' && (!matchesTimelineFilters(f) || (filters.period && p.timeline.period!==filters.period))) return false;
     if (view==='pavement' && filters.month!=='all') {
       const month=monthKey(pavementDate(p));
@@ -474,7 +491,7 @@ function redraw() {
     if (view==='upcoming') drawPaving(mapped.filter(f=>recordView(f)==='pavement'));
   } else markerGroup(mapped);
   const keys = view==='requests' ? ['Closed','Open','Other'] : view==='pavement' ? ['Completed','Underway','Estimated','Undated'] : ['Metro'];
-  if (projectViews.has(view)) setLegend(phaseLegend);
+  if (projectViews.has(view)) setLegend(visible.some(f=>status(f)==='Ongoing')?[...phaseLegend,['Ongoing',colors.Ongoing]]:phaseLegend);
   else if (categoryView()) {
     const entries=Object.entries(categoryColors).filter(([kind])=>view!=='funding' || kind!=='pavement').map(([kind,value])=>[views[kind][0],value]);
     if (visible.some(paused)) entries.push(['Paused',colors.Paused,true]);
@@ -532,8 +549,10 @@ async function switchView(next, text='', phase='', timeline={}) {
   requestStats=[];
   snapshot=false;
   const schedule=timeline.schedule==='all'?'':timelineSchedules.some(([value])=>value===timeline.schedule)?timeline.schedule:(text?'':'dated');
-  Object.assign(filters,{text,status:projectViews.has(next) && phaseOptions.includes(phase)?phase:'',ward:'',month:'all',period:'',funding:'',schedule,
-    kind:Object.prototype.hasOwnProperty.call(categoryColors,timeline.kind)?timeline.kind:''});
+  const validPhase=phaseOptions.includes(phase) || (next==='infrastructure' && phase==='Ongoing');
+  Object.assign(filters,{text,status:projectViews.has(next) && validPhase?phase:'',ward:'',month:'all',period:'',funding:'',schedule,
+    kind:Object.prototype.hasOwnProperty.call(categoryColors,timeline.kind)?timeline.kind:'',
+    infrastructureType:infrastructureTypes.some(([type])=>type===timeline.infrastructureType)?timeline.infrastructureType:''});
   document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
   $('heading').textContent=views[view][0];
   $('description').textContent=views[view][2];
@@ -593,4 +612,4 @@ const startingParams=new URLSearchParams(location.search);
 const requestedView=startingParams.get('view');
 const startingView=requestedView==='financing'?'funding':requestedView;
 switchView(Object.prototype.hasOwnProperty.call(views,startingView)?startingView:'capital',startingParams.get('q') || '',startingParams.get('phase') || '',
-  {schedule:startingParams.get('schedule'),kind:startingParams.get('kind')});
+  {schedule:startingParams.get('schedule'),kind:startingParams.get('kind'),infrastructureType:startingParams.get('type')});
