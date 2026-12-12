@@ -92,6 +92,16 @@
     "update": "DDOT’s project page describes the project as on hold indefinitely.",
     "pauseReference": "https://ddot-cp-k-st-transitway-dcgis.hub.arcgis.com/"
   },
+  "Canal Road NW Rock Stabilization": {
+    "original": "DDOT’s published timeline lists a summer 2025 design finish.",
+    "current": "The public project inventory lists the work as paused. The project page still lists the construction start as TBD.",
+    "update": "The public project page does not confirm whether design finished."
+  },
+  "Cleveland Park Drainage and Watershed Improvements": {
+    "original": "DDOT targeted final design by the end of 2025 and advertising for construction in late 2026.",
+    "current": "DDOT’s public project inventory lists the work as paused.",
+    "update": "The project page does not confirm whether final design is complete."
+  },
   "Lamond Playground Upgrades": {
     "url": "https://dgs.dc.gov/page/lamond-playground-improvements",
     "original": "DPR’s project inventory lists December 31, 2025 as the construction finish.",

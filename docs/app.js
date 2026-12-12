@@ -155,7 +155,7 @@ get('dc-street-labels.json').then(data => {
 map.on('moveend', drawStreetLabels);
 $('reset').onclick = reset;
 const icons = Object.entries(views).map(([key,[label,icon]]) => '<button type="button" data-view="'+key+'"><span class="tab-icon" aria-hidden="true">'+icon+'</span>'+label+'</button>');
-$('tabs').innerHTML = '<a href="dashboard/">Dashboard</a>'+icons.join('')+'<a href="wins/">Wins</a><a href="losses/">Losses</a>';
+$('tabs').innerHTML = '<a href="dashboard/">Dashboard</a>'+icons.join('')+'<a href="yay/">Yay</a><a href="bummer/">Bummer</a>';
 $('tabs').onclick = event => {
   const button = event.target.closest('[data-view]');
   if (button) switchView(button.dataset.view);
@@ -227,7 +227,8 @@ function makeFilters() {
     '</select><select id="period" aria-label="Timeline period"></select></div>';
   const tools = view==='funding' ? '<a class="panel-link" href="dashboard/#budget-heading">See the approved capital budgets</a>'+
     '<button type="button" class="panel-link" id="funding-help">Find contracts and public records</button>' :
-    projectViews.has(view) && features.some(paused) ? '<button type="button" class="panel-link" id="paused-filter" aria-pressed="false">Show paused projects</button>' : '';
+    projectViews.has(view) && features.some(paused) ? '<button type="button" class="panel-link" id="paused-filter" aria-pressed="false">Show paused projects</button>'+
+      '<a class="panel-link" href="bummer/#updates">See overdue updates</a>' : '';
   const infrastructureControl=view==='infrastructure'?'<select id="infrastructure-type" aria-label="Infrastructure type">'+
     options(infrastructureTypes,'All infrastructure types',filters.infrastructureType)+'</select>':'';
   $('filters').innerHTML = search+infrastructureControl+(view==='funding'?workTypeControl:'')+
@@ -314,6 +315,7 @@ function detail(f) {
   const sourceLabel=kind==='requests' ? 'Visit DC 311' : status(f)==='Permitted' ? 'View DDOT permit record' : 'Official project or program page';
   const commentProject=[name(f),kind==='pavement'?pavingLocation(p):''].filter(Boolean).join(' · ');
   showDialog('<h2>'+safe(name(f))+'</h2><dl>'+fields.map(([k,v])=>'<dt>'+safe(k)+'</dt><dd>'+safe(v || 'Not available')+'</dd>').join('')+'</dl><p>'+link(url,sourceLabel)+'</p>'+(reference?'<p>'+link(reference,'Supporting agency record')+'</p>':'')+(additional.pauseReference?'<p>'+link(additional.pauseReference,'Source for the pause')+'</p>':'')+(additional.fundingReference?'<p>'+link(additional.fundingReference,'Funding record')+'</p>':'')+(additional.newsletter?'<p>'+link(additional.newsletter,'Related newsletter')+'</p>':'')+
+    (paused(f)?'<p><a href="bummer/#updates">See overdue updates on Bummer</a></p>':'')+
     (kind==='requests'?'':'<p>'+commentLink(commentProject)+' <small>Public post. GitHub sign-in required.</small></p>'));
 }
 function popup(f) {

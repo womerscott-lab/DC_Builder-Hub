@@ -44,6 +44,13 @@ nav a:hover,nav a[aria-current="page"]{background:#e1eee6;border-radius:8px 8px 
 .story-entry div p:last-child{font-size:14px}
 @media(max-width:560px){.story-entry{grid-template-columns:1fr;gap:6px;padding:16px}}
 .section-note{color:var(--muted);font-size:14px;line-height:1.45;margin:8px 0 14px}
+.case-jump{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border:0}
+.case-jump a{padding:9px 11px;white-space:normal;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;line-height:1.35}
+.case-jump a:hover{border-color:#9ab9a9;border-radius:8px}
+.story-entry .case-action{padding:10px 12px;background:#edf4ef;border-left:3px solid var(--green);border-radius:0 6px 6px 0}
+.case-action strong{display:block;font-size:13px;color:var(--green)}
+@media(max-width:700px){.case-jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.story-shell>nav[aria-label="Site pages"] a{padding-inline:10px;font-size:14px}}
 .dashboard .intro{padding-bottom:15px}
 .scorecards,.dashboard-grid{display:grid;gap:12px;margin-bottom:14px}
 .scorecards{grid-template-columns:repeat(4,minmax(0,1fr))}
