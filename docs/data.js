@@ -41,6 +41,12 @@ const last30 = "ADDDATE >= CURRENT_TIMESTAMP - INTERVAL '30' DAY";
 const fieldList = 'OBJECTID,SERVICEREQUESTID,STREETADDRESS,SERVICECODEDESCRIPTION,ORGANIZATIONACRONYM,ADDDATE,SERVICEDUEDATE,RESOLUTIONDATE,SERVICEORDERSTATUS,WARD';
 const statsQuery = {f:'json',returnGeometry:'false',where:last30,groupByFieldsForStatistics:'WARD,SERVICEORDERSTATUS',outStatistics:JSON.stringify([{statisticType:'count',onStatisticField:'OBJECTID',outStatisticFieldName:'TOTAL'}])};
 const roadwayProjects = "ProjectName IN ('Local Roadway Paving Restoration','Federal Aid Pavement Restoration','NHS - Federal Aid Pavement Restoration - NHPP Streets')";
+const maintenanceTypes = {
+  'Local Sidewalk Restoration Citywide':'sidewalk',
+  'Local Sidewalk Restoration Citywide Maintenance':'sidewalk',
+  'Citywide Alley Restoration':'alley',
+  'Thermoplastic Pavement Markings':'pavement marking'
+};
 const pavingWhere = "ProjectIdentifier = 'PAVING_PLAN_2026' AND "+roadwayProjects;
 const pavementFields = 'ObjectID,ProjectName,ProjectStatus,RouteName,FromStreet,ToStreet,EstimatedStartDate,EstimatedCompletionDate,ActualCompletionDate,ActualStartDate,Ward,BudgetYear';
 async function livePaving(where) {
@@ -178,9 +184,15 @@ function timelineEntry(f, kind, milestone) {
 async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('metro.json'), includePlans=true) {
   const [year,month]=todayInDC.split('-').map(Number);
   const fiscalYear=year+Number(month>=10);
-  const plan=roadwayProjects+' AND BudgetYear >= '+fiscalYear+' AND ActualStartDate IS NULL AND ActualCompletionDate IS NULL AND ProjectStatus = 2';
-  const [capital,metro,paving,weekly]=await Promise.all([
-    projectsPromise,metroPromise,includePlans?loadPaving(plan,'future-paving.json'):{records:[],fallback:false},loadWeeklyPaving()
+  const planned='BudgetYear >= '+fiscalYear+' AND ActualStartDate IS NULL AND ActualCompletionDate IS NULL AND ProjectStatus = 2';
+  const pavingPlan=roadwayProjects+' AND '+planned;
+  const maintenanceNames=[...Object.keys(maintenanceTypes),'Local Sidewalk Restoration Citywide '];
+  const maintenancePlan="ProjectName IN ("+maintenanceNames.map(name=>"'"+name+"'").join(',')+
+    ") AND "+planned+' AND BudgetYear <= '+(fiscalYear+1)+" AND (Description IS NULL OR UPPER(Description) NOT LIKE '%HOLD%')";
+  const emptyPlan={records:[],fallback:false};
+  const [capital,metro,paving,maintenance,weekly]=await Promise.all([
+    projectsPromise,metroPromise,includePlans?loadPaving(pavingPlan,'future-paving.json'):emptyPlan,
+    includePlans?loadPaving(maintenancePlan,'future-maintenance.json'):emptyPlan,loadWeeklyPaving()
   ]);
   const records=[];
   const unscheduled={schedule:'undated',period:'Timing to be announced',through:'9999-12-31',title:'No upcoming date published'};
@@ -200,14 +212,18 @@ async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('met
     const start=Date.parse(notice.fromDate), end=Date.parse(notice.through);
     add(f,'pavement',[{through:notice.through,period:monthFormat.format(new Date(start)),title:date(start)+' to '+date(end)+' · Weather permitting'}]);
   });
-  paving.records.filter(f=>prop(f).BudgetYear>=fiscalYear && !noticeIds.has(prop(f).ObjectID)).forEach(f=>{
-    const year=prop(f).BudgetYear;
-    records.push(timelineEntry(f,'pavement',{schedule:'fiscal',period:'FY '+year+' paving plan',through:year+'-09-30',title:'Planned roadway work'}));
+  [...paving.records,...maintenance.records].filter(f=>prop(f).BudgetYear>=fiscalYear && !noticeIds.has(prop(f).ObjectID)).forEach(f=>{
+    const p=prop(f);
+    const work=maintenanceTypes[p.ProjectName.trim()] || 'paving';
+    records.push(timelineEntry(f,'pavement',{
+      schedule:'fiscal',period:'FY '+p.BudgetYear+' '+work+' plan',through:p.BudgetYear+'-09-30',
+      title:work==='paving'?'Planned roadway work':'Planned '+work+' work'
+    }));
   });
   records.sort((a,b)=>prop(a).timeline.through.localeCompare(prop(b).timeline.through)
     || prop(a).timeline.period.localeCompare(prop(b).timeline.period)
     || String(prop(a).RouteName || prop(a).ProjectID || prop(a).name).localeCompare(String(prop(b).RouteName || prop(b).ProjectID || prop(b).name)));
-  return {...capital,records,fallback:capital.fallback || paving.fallback};
+  return {...capital,records,fallback:capital.fallback || paving.fallback || maintenance.fallback};
 }
 
 async function findRequestLayers() {
@@ -230,7 +246,7 @@ function projectPhase(f) {
 function pavingPhase(p) {
   if (p.ActualCompletionDate) return 'Completed';
   if (p.ActualStartDate) return 'Underway';
-  return p.notice || p.EstimatedCompletionDate || p.EstimatedStartDate ? 'Estimated' : 'Undated';
+  return p.notice || p.timeline?.schedule==='fiscal' || p.EstimatedCompletionDate || p.EstimatedStartDate ? 'Estimated' : 'Undated';
 }
 async function loadRequestOverview(layers) {
   const ids=layers || await findRequestLayers();

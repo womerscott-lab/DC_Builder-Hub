@@ -137,5 +137,164 @@
         "title": "Published construction finish"
       }
     ]
+  },
+  "North Capitol Street Corridor Study Phase II": {
+    "current": "DDOT is taking feedback on the draft concepts through January 15, 2027.",
+    "update": "The concept map and community survey are on the project page. This phase studies sidewalk widening on North Capitol Street.",
+    "milestones": [
+      {
+        "through": "2027-01-15",
+        "period": "January 2027",
+        "title": "Jan 15 · Public comment deadline"
+      }
+    ]
+  },
+  "South Dakota Avenue NE Corridor Safety Project": {
+    "current": "DDOT’s schedule lists spring 2027 for the start of construction at selected locations.",
+    "update": "DDOT has narrowed this planning effort to spot safety improvements along the corridor.",
+    "milestones": [
+      {
+        "through": "2027-06-30",
+        "period": "Spring 2027",
+        "title": "Targeted start of spot safety improvements"
+      }
+    ]
+  },
+  "Metropolitan Branch Trail: Piney Branch to Blair Road NE": {
+    "current": "DDOT’s anticipated timeline lists a spring 2027 construction start.",
+    "update": "This Takoma segment connects the trail at Piney Branch Road and Eastern Avenue to the Blair Road trail.",
+    "milestones": [
+      {
+        "through": "2027-06-30",
+        "period": "Spring 2027",
+        "title": "Anticipated construction start"
+      }
+    ]
+  },
+  "Arboretum Bridge and Trail": {
+    "current": "DDOT anticipates completing design in summer 2027 and construction in 2029. The project page also lists a winter 2027 construction start.",
+    "update": "DDOT and the National Park Service are working on the bridge and trail connection to the National Arboretum.",
+    "milestones": [
+      {
+        "through": "2027-09-30",
+        "period": "Summer 2027",
+        "title": "Anticipated completion of design"
+      },
+      {
+        "through": "2029-12-31",
+        "period": "2029",
+        "title": "Anticipated construction completion"
+      }
+    ]
+  },
+  "I-395 Northbound Bridge Rehabilitation": {
+    "current": "DDOT lists a spring or summer 2027 construction start and spring 2029 completion.",
+    "update": "The project covers the northbound Potomac River bridge.",
+    "milestones": [
+      {
+        "through": "2027-09-30",
+        "period": "Spring–summer 2027",
+        "title": "Targeted construction start"
+      },
+      {
+        "through": "2029-06-30",
+        "period": "Spring 2029",
+        "title": "Targeted construction completion"
+      }
+    ]
+  },
+  "Anacostia Metrorail Pedestrian Bridge": {
+    "current": "DDOT anticipates finishing final design in fall 2027. The project page lists construction timing as to be determined.",
+    "update": "The bridge would connect the southern entrance of Anacostia Metrorail Station to Barry Farm.",
+    "milestones": [
+      {
+        "through": "2027-12-31",
+        "period": "Fall 2027",
+        "title": "Anticipated completion of final design"
+      }
+    ]
+  },
+  "Arizona Avenue NW Pedestrian Bridge and Trail": {
+    "current": "DDOT’s overall timeline lists construction starting in summer 2027 and ending in summer 2028.",
+    "update": "DDOT plans two phases covering the bridge approaches and the connecting Palisades Trail.",
+    "milestones": [
+      {
+        "through": "2027-09-30",
+        "period": "Summer 2027",
+        "title": "Construction start on the project timeline"
+      },
+      {
+        "through": "2028-09-30",
+        "period": "Summer 2028",
+        "title": "Construction end on the project timeline"
+      }
+    ]
+  },
+  "Benning Road NE Bridges and Transportation Improvements": {
+    "current": "DDOT lists the first phase for 2026–2030 and timing for the second phase as to be determined.",
+    "update": "Phase 1 covers replacement of the Willie J. Hardy Bridge and improvements to the DC-295 interchange. DDOT reports pre-construction utility relocation and bid preparation.",
+    "milestones": [
+      {
+        "through": "2030-12-31",
+        "period": "2030",
+        "title": "End of Phase 1 construction window"
+      }
+    ]
+  },
+  "East Capitol Street Safety and Mobility Improvements": {
+    "current": "DDOT lists design completion in fall 2027, contracting in early 2028, and construction in 2028–2031.",
+    "milestones": [
+      {
+        "through": "2027-12-31",
+        "period": "Fall 2027",
+        "title": "Targeted design completion"
+      },
+      {
+        "through": "2028-06-30",
+        "period": "Early 2028",
+        "title": "Planned contracting phase"
+      },
+      {
+        "through": "2031-12-31",
+        "period": "2028–2031",
+        "title": "Published construction window"
+      }
+    ]
+  },
+  "Eastern Ave NE Ward 7 Corridor Safety Improvements": {
+    "current": "DDOT plans concept presentations in spring or summer 2027 and concept selection in fall or winter 2027.",
+    "update": "DDOT says the public meetings will present design alternatives and collect feedback.",
+    "milestones": [
+      {
+        "through": "2027-09-30",
+        "period": "Spring–summer 2027",
+        "title": "Planned public presentations of design alternatives"
+      }
+    ]
+  },
+  "Firth Sterling Avenue SE": {
+    "current": "DDOT lists design through spring 2027 and expects construction in spring 2028.",
+    "milestones": [
+      {
+        "through": "2028-06-30",
+        "period": "Spring 2028",
+        "title": "Expected construction"
+      }
+    ]
+  },
+  "Alabama Avenue SE Corridor Study": {
+    "current": "DDOT lists final design and community feedback in 2027–2028, followed by construction in 2029.",
+    "milestones": [
+      {
+        "through": "2028-12-31",
+        "period": "2027–2028",
+        "title": "Published design and outreach window"
+      },
+      {
+        "through": "2029-12-31",
+        "period": "2029",
+        "title": "Targeted construction"
+      }
+    ]
   }
 }

@@ -4,8 +4,7 @@ const $ = id => document.getElementById(id);
 const publicIssues = 'https://github.com/womerscott-lab/DC_Builder-Hub/issues';
 const newsletters = {
   council: 'https://www.charlesallenward6.com/newsroom',
-  mayor: 'https://mayor.dc.gov/newsroom?field_release_type_tid=13',
-  mayorRecent: 'https://content.govdelivery.com/accounts/DCWASH/bulletins/4359fac'
+  mayor: 'https://mayor.dc.gov/newsroom?field_release_type_tid=13'
 };
 const views = {
   capital: ['Buildings & parks', '▦', 'Explore District buildings, recreation facilities, parks, and public sites.'],
@@ -15,7 +14,7 @@ const views = {
   requests: ['311 requests', '◉', 'See 30 days of service requests across DC. Select a ward or zoom in to see individual records.'],
   pavement: ['Pavement repairs', '▰', 'Browse DDOT paving by month. Hover or tap near a colored segment for details.'],
   metro: ['Metro', '▣', 'Explore selected WMATA capital improvements in the District.'],
-  upcoming: ['Upcoming work', '◷', 'See dated milestones first. Filter by work type, ward, or schedule to narrow the map.']
+  upcoming: ['Upcoming work', '◷', 'Browse dated milestones and fiscal-year street maintenance plans. Filter by ward, work type, or period.']
 };
 const colors = {
   Planning:'#885e19', Design:'#a86562', Permitting:'#e5213c', Permitted:'#e5213c',
@@ -46,7 +45,7 @@ const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
 let features = [], visible = [], wardFeatures = [], requestStats = [], detailByName = {}, snapshot = false;
 let streetLabels = [];
-const timelineSchedules = [['dated','Dated milestones'],['fiscal','Fiscal-year paving plans'],['undated','Timing to be announced']];
+const timelineSchedules = [['dated','Dated milestones'],['fiscal','Fiscal-year street maintenance'],['undated','Timing to be announced']];
 const filters = {text:'', status:'', ward:'', month:'all', period:'', funding:'', schedule:'', kind:'', infrastructureType:''};
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const link = (url,label) => /^https:\/\//i.test(url || '') ? '<a target="_blank" rel="noopener" href="'+safe(url)+'">'+safe(label)+'</a>' : '';
@@ -128,6 +127,7 @@ function status(f) {
 }
 const paused = f => projectViews.has(recordView(f)) && status(f)==='Paused';
 const categoryView = () => view==='upcoming' || view==='funding';
+const categoryLabel = kind => view==='upcoming' && kind==='pavement'?'Street maintenance':views[kind][0];
 const infrastructureLabel = f => infrastructureTypes.find(([type])=>type===prop(f).infrastructureType)?.[1];
 function color(f) {
   if (paused(f)) return colors.Paused;
@@ -171,7 +171,7 @@ function showSources() {
     '<li>'+link(source.requests,'DC Open Data 311')+' supplies recent public requests and resolution dates. Counts include unmapped records. Individual results show the newest 500 matches within the selected area.</li>'+
     '<li>'+link(source.pavement,'DDOT PaveDC')+' supplies roadway plans. The Pavement repairs month uses actual completion or start when available and estimated dates otherwise. Short-term schedules and weather changes appear in the '+link(source.weekly,'DDOT weekly construction update')+'.</li>'+
     '<li>'+link(source.dpr,'DPR construction updates')+' link to the DGS pages for park and recreation projects. Active parks and recreation projects, budgets, and funding categories also come from the '+link('https://opendata.dc.gov/datasets/7eb8f7b4b6414fae80a1962b985a8ae2','DPR Capital Projects dataset')+'.</li>'+
-    '<li>The upcoming timeline combines published agency milestones and future paving plans. It includes leads from '+link(newsletters.council,'Ward 6 Council updates')+' and '+link(newsletters.mayor,'the Mayor’s newsletter archive')+'. The '+link(newsletters.mayorRecent,'December 11 Mayor’s newsletter')+' covers the administration’s recent work.</li>'+
+    '<li>Upcoming work includes milestones from '+link(source.roadways,'DDOT project pages')+' and fiscal-year roadway, sidewalk, alley, and pavement-marking records from '+link(source.pavement,'PaveDC')+'. Fiscal years indicate the agency’s budget year. Project pages and construction notices give more specific timing where available. The timeline also includes leads from '+link(newsletters.council,'Ward 6 Council updates')+' and '+link(newsletters.mayor,'the Mayor’s newsletter archive')+'.</li>'+
     '<li>'+link(source.metro,'WMATA Plans and Projects')+' and program pages supply selected DC Metro investments. Metro notes are a December 2026 snapshot.</li></ul>'+
     '<p>Buildings, roadways, and paving refresh from agency feeds when a view opens, with a December 2026 snapshot available if a feed fails. Project boundaries and Metro pins are approximate.</p>');
 }
@@ -221,7 +221,7 @@ function makeFilters() {
   const ward = '<select id="ward" aria-label="Ward">'+options(wards,'All wards',filters.ward)+'</select>';
   const workTypes=Object.keys(categoryColors).filter(kind=>view!=='funding' || kind!=='pavement');
   const workTypeControl='<select id="work-type" aria-label="Work type">'+
-    options(workTypes.map(kind=>[kind,views[kind][0]]),'All work types',filters.kind)+'</select>';
+    options(workTypes.map(kind=>[kind,categoryLabel(kind)]),'All work types',filters.kind)+'</select>';
   const timelineControls = '<div class="controls">'+ward+workTypeControl+'</div>'+
     '<div class="controls"><select id="schedule" aria-label="Schedule type">'+options(timelineSchedules,'All schedules',filters.schedule)+
     '</select><select id="period" aria-label="Timeline period"></select></div>';
@@ -306,7 +306,9 @@ function detail(f) {
     fields = [['Request number',p.SERVICEREQUESTID],['Status',status(f)],['Location',p.STREETADDRESS],['Agency',p.ORGANIZATIONACRONYM],['Reported',date(p.ADDDATE)],['Due',date(p.SERVICEDUEDATE)],['Resolution date',date(p.RESOLUTIONDATE) || 'No resolution date in the feed']];
     url = 'https://311.dc.gov/';
   } else {
-    fields = [['Work',p.ProjectName],['Status',status(f)],['Location',pavingLocation(p)],['Estimated start',date(p.EstimatedStartDate)],['Estimated completion',date(p.EstimatedCompletionDate)],['Actual start',date(p.ActualStartDate)],['Actual completion',date(p.ActualCompletionDate)]];
+    const fiscalPlan=p.timeline?.schedule==='fiscal';
+    const estimated=value=>fiscalPlan && value<Date.parse(todayInDC)?'':date(value);
+    fields = [['Work',p.ProjectName],['Status',fiscalPlan?'Planned':status(f)],['Location',pavingLocation(p)],['Estimated start',estimated(p.EstimatedStartDate)],['Estimated completion',estimated(p.EstimatedCompletionDate)],['Actual start',date(p.ActualStartDate)],['Actual completion',date(p.ActualCompletionDate)]];
     if (p.notice) fields.splice(3,0,['Published work window',date(Date.parse(p.notice.fromDate))+' to '+date(Date.parse(p.notice.through))+' · Weather permitting']);
     url = p.notice ? source.weekly : source.pavement;
   }
@@ -349,7 +351,7 @@ function drawPaving(records) {
 }
 function renderList(records, message='') {
   const row = (f,i) => {
-    const label=categoryView()?views[recordView(f)][0]:status(f);
+    const label=categoryView()?categoryLabel(recordView(f)):status(f);
     const dot=projectViews.has(view)?'<i class="phase-dot'+(paused(f)?' paused-hatch':'')+'" style="--dot:'+color(f)+'" aria-hidden="true"></i>':'';
     const pauseNote=paused(f)?'<small class="pause-note">'+safe(projectDetails(f).delay || 'Pause reason unverified')+'</small>':'';
     return '<button type="button" class="row" data-index="'+i+'"><span class="pill'+(dot?' project-phase':'')+'">'+dot+safe(label)+'</span><strong>'+safe(name(f))+'</strong><small>'+safe(subtitle(f))+'</small>'+pauseNote+'</button>';
@@ -417,7 +419,7 @@ function markerGroup(records) {
       L.circleMarker(center,{radius:8,weight:2,color:paused(f)?colors.Paused:'white',fillColor:markerFill(f),fillOpacity:1}).bindPopup(()=>popup(f)).addTo(layer);
     } else {
       const byPhase=projectViews.has(view);
-      const labels=new Set(entries.map(({f})=>byPhase?status(f):views[recordView(f)][0]));
+      const labels=new Set(entries.map(({f})=>byPhase?status(f):categoryLabel(recordView(f))));
       const pausedCount=entries.filter(({f})=>paused(f)).length;
       const everyonePaused=pausedCount===entries.length;
       const mixed=labels.size>1 || (categoryView() && entries.some(({f})=>paused(f)) && !everyonePaused);
@@ -495,7 +497,7 @@ function redraw() {
   const keys = view==='requests' ? ['Closed','Open','Other'] : view==='pavement' ? ['Completed','Underway','Estimated','Undated'] : ['Metro'];
   if (projectViews.has(view)) setLegend(visible.some(f=>status(f)==='Ongoing')?[...phaseLegend,['Ongoing',colors.Ongoing]]:phaseLegend);
   else if (categoryView()) {
-    const entries=Object.entries(categoryColors).filter(([kind])=>view!=='funding' || kind!=='pavement').map(([kind,value])=>[views[kind][0],value]);
+    const entries=Object.entries(categoryColors).filter(([kind])=>view!=='funding' || kind!=='pavement').map(([kind,value])=>[categoryLabel(kind),value]);
     if (visible.some(paused)) entries.push(['Paused',colors.Paused,true]);
     setLegend(entries);
   } else setLegend(keys.map(key=>[key==='Estimated'?'Planned / estimated':key,colors[key]||colors.Other]));
