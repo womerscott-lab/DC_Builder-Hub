@@ -93,14 +93,45 @@
     "pauseReference": "https://ddot-cp-k-st-transitway-dcgis.hub.arcgis.com/"
   },
   "Canal Road NW Rock Stabilization": {
+    "overdueUpdate": "canal-road",
     "original": "DDOT’s published timeline lists a summer 2025 design finish.",
     "current": "The public project inventory lists the work as paused. The project page still lists the construction start as TBD.",
     "update": "The public project page does not confirm whether design finished."
   },
   "Cleveland Park Drainage and Watershed Improvements": {
+    "overdueUpdate": "cleveland-park-drainage",
     "original": "DDOT targeted final design by the end of 2025 and advertising for construction in late 2026.",
     "current": "DDOT’s public project inventory lists the work as paused.",
     "update": "The project page does not confirm whether final design is complete."
+  },
+  "Southeast Boulevard & Barney Circle Environmental Assessment": {
+    "overdueUpdate": "southeast-boulevard",
+    "current": "DDOT’s project page lists planning from spring 2017 and gives no date for design or construction.",
+    "update": "The latest dated item on the project page is the close of public comments on January 24, 2018."
+  },
+  "New York Avenue Bridge over Anacostia River and Lincoln Connector Trail": {
+    "overdueUpdate": "new-york-avenue-bridge",
+    "current": "DDOT lists the project in design. It gives no start date for either phase of construction."
+  },
+  "Route 295 / I-295 Corridor Improvements Study": {
+    "overdueUpdate": "route-295-corridor",
+    "current": "DDOT’s public project inventory lists the study as paused. The project page gives no date for concepts or environmental review.",
+    "update": "DDOT’s timeline records completion of Phase 1 in October 2024."
+  },
+  "Kenilworth Terrace Bridge over Watts Branch (Bridge 47)": {
+    "overdueUpdate": "kenilworth-terrace-bridge",
+    "current": "DDOT says design was completed in spring 2025 and the bid solicitation is on hold.",
+    "delay": "DDOT says legal disputes have delayed the transfer of jurisdiction with the National Park Service."
+  },
+  "I-295 Weigh Station Upgrade": {
+    "overdueUpdate": "i-295-weigh-station",
+    "original": "DDOT’s project timeline lists construction from summer 2026 with anticipated completion in December 2026.",
+    "current": "DDOT’s project page still lists the phase as design. The page gives no notice confirming a construction start."
+  },
+  "I-695 Eastbound D4 Ramp & 11th St SE Improvements": {
+    "overdueUpdate": "i-695-ramp",
+    "original": "DDOT’s published timeline anticipated design completion in October 2026.",
+    "current": "DDOT reports 100% design plans with comments and utility coordination in progress. The project page gives no construction dates."
   },
   "Lamond Playground Upgrades": {
     "url": "https://dgs.dc.gov/page/lamond-playground-improvements",

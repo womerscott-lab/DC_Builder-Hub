@@ -18,6 +18,6 @@ The [DDOT weekly construction notice](https://ddot.dc.gov/page/weekly-constructi
 
 Public map comments are posted as [GitHub issues](https://github.com/womerscott-lab/DC_Builder-Hub/issues).
 
-Buildings & parks covers District facilities and public spaces. Bus & roadways covers DDOT transportation work and mapped street utility projects. The Funding view shows published budgets and funding sources with links to agency records. Yay features delivered projects. Bummer links to public records and gives the responsible agencies a suggested next step on each case.
+Buildings & parks covers District facilities and public spaces. Bus & roadways covers DDOT transportation work and mapped street utility projects. The Funding view shows published budgets and funding sources with links to agency records. Yay features delivered projects. Bummer covers stalled projects and actionable fixes. Overdue Updates links directly to agency pages and map records for projects with aging schedules or missing decision dates.
 
 Upcoming work opens with dated milestones. Work type, ward, schedule type, and period filters update the map and list together. The Mayor’s Dashboard uses the same agency feeds and snapshots as the map. Its 311 counts cover requests reported in the prior 30 days. The capital chart shows the District’s published FY 2027 and FY 2028 allocations. The permitting section on Bummer compares published project schedules and cites the agency pages.
