@@ -45,6 +45,7 @@ const dialog = $('dialog');
 let view = 'capital', page = 60, transition = 0, requestUpdate = 0, timer, pauseMap = false;
 let features = [], visible = [], wardFeatures = [], requestStats = [], detailByName = {}, snapshot = false;
 let streetLabels = [];
+let requestOverviewState='loading', requestDetailState='idle';
 const timelineSchedules = [['dated','Dated milestones'],['fiscal','Fiscal-year street maintenance'],['undated','Timing to be announced']];
 const filters = {text:'', status:'', ward:'', month:'all', period:'', funding:'', schedule:'', kind:'', infrastructureType:''};
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -398,7 +399,7 @@ function drawWardMap() {
   const max = Math.max(1,...groups.values());
   L.geoJSON(wardFeatures,{style:f=>({color:'#28634f',weight:2,fillColor:'#61ad89',fillOpacity:.18+.30*(groups.get(String(prop(f).WARD))||0)/max}),onEachFeature:(f, shape)=>{
     const ward=String(prop(f).WARD);
-    shape.bindTooltip('Ward '+ward+' · '+number(groups.get(ward)||0)+' requests',{permanent:true,direction:'center',className:'ward-label'});
+    shape.bindTooltip('Ward '+ward+(requestOverviewState==='ready'?' · '+number(groups.get(ward)||0)+' requests':''),{permanent:true,direction:'center',className:'ward-label'});
     shape.on('click',()=>setWard(ward));
   }}).addTo(layer);
   setLegend([['Select a ward to see requests','#61ad89']]);
@@ -478,7 +479,8 @@ function redraw() {
   });
   if (view==='requests' && !filters.ward && map.getZoom()<13) {
     drawWardMap();
-    renderList([], 'Choose a ward on the map or zoom in to browse individual requests.');
+    updateStats();
+    renderList([], 'Choose a ward or zoom in to browse individual requests.');
     return;
   }
   const mapped = view==='upcoming' ? [...new Map(visible.map(f=>{
@@ -503,6 +505,12 @@ function redraw() {
     setLegend(entries);
   } else setLegend(keys.map(key=>[key==='Estimated'?'Planned / estimated':key,colors[key]||colors.Other]));
   if (view==='requests') {
+    if (requestDetailState==='loading' || requestDetailState==='error') {
+      const message=requestDetailState==='loading'?'Loading individual requests…':'Individual requests could not load. Try again.';
+      updateStats(message);
+      renderList([],message);
+      return;
+    }
     const totalText=features.length>=500?'Newest 500 loaded for this area':number(features.length)+' loaded for this area';
     updateStats(totalText+(filters.text?' · '+number(visible.length)+' match search':''));
   } else {
@@ -513,36 +521,58 @@ function redraw() {
 }
 function updateStats(note='') {
   const rows=requestStats.filter(r=>wardMatch(r.WARD,filters.ward));
-  const {total,closed,open}=summarizeRequests(rows);
-  $('summary').innerHTML = (requestStats.length ? '<div class="stats"><span><b>'+number(total)+'</b>Reported</span><span><b>'+number(open)+'</b>Open</span><span><b>'+number(closed)+'</b>Closed</span></div>' : '')+safe(note);
+  const {total,closed,open,other}=summarizeRequests(rows);
+  const overview=requestOverviewState==='ready' ?
+    '<div class="stats"><span><b>'+number(total)+'</b>Reported</span><span><b>'+number(open)+'</b>Open</span><span><b>'+number(closed)+'</b>Closed</span><span><b>'+number(other)+'</b>Other</span></div>' :
+    (requestOverviewState==='error'?'311 overview is temporarily unavailable.':'Loading 311 overview…');
+  const retry=requestOverviewState==='error' || requestDetailState==='error';
+  $('summary').innerHTML=overview+(note?' <span>'+safe(note)+'</span>':'')+
+    (retry?' <button type="button" id="retry-311" class="panel-link">Retry 311</button>':'');
+  if (retry) $('retry-311').onclick=()=>{ if(requestOverviewState==='error') refreshRequestOverview(transition); loadRequests(); };
 }
-let requestLayers = [21];
+async function refreshRequestOverview(revision) {
+  requestOverviewState='loading';
+  updateStats();
+  try {
+    const rows=await loadRequestOverview();
+    if (view!=='requests' || revision!==transition) return;
+    requestStats=rows;
+    requestOverviewState='ready';
+  } catch {
+    if (view!=='requests' || revision!==transition) return;
+    requestOverviewState='error';
+  }
+  redraw();
+}
 async function loadRequests() {
   clearTimeout(timer);
   const reference=++requestUpdate;
   const isCurrent=()=>view==='requests' && reference===requestUpdate;
   if (!filters.ward && map.getZoom()<13) {
     features=[];
-    updateStats(requestStats.length?'':'Loading 311 overview…');
+    requestDetailState='idle';
     redraw();
     return;
   }
   features=[];
+  requestDetailState='loading';
+  layer.clearLayers();
   updateStats('Loading individual requests…');
   renderList([],'Loading individual requests…');
   const bounds=map.getBounds();
   const area=filters.ward ? {where:last30+" AND WARD = 'Ward "+filters.ward+"'"} : {where:last30,geometry:[bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()].join(','),geometryType:'esriGeometryEnvelope',inSR:4326,spatialRel:'esriSpatialRelIntersects'};
   const extra=filters.status==='other'?" AND (SERVICEORDERSTATUS NOT IN ('Open','Closed') OR SERVICEORDERSTATUS IS NULL)":filters.status?" AND SERVICEORDERSTATUS = '"+filters.status+"'":'';
   try {
-    const results=await Promise.all(requestLayers.map(id=>geo(requestsApi+id+'/query',{...area,where:area.where+extra,outFields:fieldList,orderByFields:'ADDDATE DESC,OBJECTID DESC',resultRecordCount:500})));
+    const data=await geo(requestsApi,{...area,where:area.where+extra,outFields:fieldList,orderByFields:'ADDDATE DESC,OBJECTID DESC',resultRecordCount:500});
     if (!isCurrent()) return;
-    features=results.flatMap(r=>r.features).sort((a,b)=>prop(b).ADDDATE-prop(a).ADDDATE).slice(0,500);
+    if (!Array.isArray(data.features)) throw Error('Missing 311 feature list');
+    features=data.features;
+    requestDetailState='ready';
     redraw();
   } catch {
     if (!isCurrent()) return;
-    layer.clearLayers();
-    updateStats('Individual requests are temporarily unavailable.');
-    renderList([],'The DC 311 feed could not be reached. Switch views and return to try again.');
+    requestDetailState='error';
+    redraw();
   }
 }
 async function switchView(next, text='', phase='', timeline={}) {
@@ -573,14 +603,17 @@ async function switchView(next, text='', phase='', timeline={}) {
   const isCurrent=()=>revision===transition;
   try {
     if (view==='requests') {
-      const [wardData,layers]=await Promise.all([get('wards.json'),findRequestLayers()]);
-      if (!isCurrent()) return;
-      wardFeatures=wardData.features;
-      requestLayers=layers;
-      const results=await loadRequestOverview(layers);
-      if (!isCurrent()) return;
-      requestStats=results;
-      await loadRequests();
+      wardFeatures=[];
+      requestDetailState='idle';
+      const mapWards=get('wards.json').then(data=>{
+        if (!isCurrent() || !Array.isArray(data.features)) return;
+        wardFeatures=data.features;
+        if (!filters.ward && map.getZoom()<13) redraw();
+      }).catch(()=>{ /* Ward dropdown and feed still work without polygons. */ });
+      const overview=refreshRequestOverview(revision);
+      if (map.getZoom()>=13) await loadRequests();
+      else redraw();
+      await Promise.all([mapWards,overview]);
       return;
     }
     let result;
@@ -592,7 +625,7 @@ async function switchView(next, text='', phase='', timeline={}) {
       result=await loadCurrentPaving();
     } else if (view==='upcoming') {
       result=await loadTimeline();
-    } else result={records:(await get('metro.json')).features};
+    } else result={records:(await get('metro.json?v=2')).features};
     if (!isCurrent()) return;
     features=result.records;
     snapshot=Boolean(result.fallback);

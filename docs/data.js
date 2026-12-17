@@ -14,7 +14,8 @@ const gis = 'https://maps2.dcgis.dc.gov/dcgis/rest/services/';
 const capitalApi = 'https://services.arcgis.com/neT9SoYxizqTHZPH/arcgis/rest/services/Public_view_of_All_Projects/FeatureServer/0/query';
 const dprApi = gis + 'DCGIS_DATA/Recreation_WebMercator/MapServer/0/query';
 const pavementApi = gis + 'DDOT/PTP/FeatureServer/3/query';
-const requestsApi = gis + 'DCGIS_DATA/ServiceRequests/FeatureServer/';
+// The rolling 90-day source covers the recent window across calendar years.
+const requestsApi = gis + 'DCGIS_DATA/ServiceRequests/FeatureServer/13/query';
 const dataBase = new URL('.', document.currentScript.src);
 const now = new Date();
 const todayInDC = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
@@ -168,7 +169,7 @@ async function loadCapital(scope='all') {
     || String(prop(a).ProjectID).localeCompare(prop(b).ProjectID));
   return {records,notes,wards:wards.features,fallback:roadways.fallback || dpr.fallback};
 }
-async function loadFunding(projectsPromise=loadCapital(), metroPromise=get('metro.json')) {
+async function loadFunding(projectsPromise=loadCapital(), metroPromise=get('metro.json?v=2')) {
   const [projects,metro]=await Promise.all([projectsPromise,metroPromise]);
   const records=[...projects.records,...metro.features.map(f=>withCategory(f,'metro'))].filter(f=>{
     const {cost,funding}=projectRecord(f,projects.notes);
@@ -181,7 +182,7 @@ async function loadFunding(projectsPromise=loadCapital(), metroPromise=get('metr
 function timelineEntry(f, kind, milestone) {
   return {...f,properties:{...prop(f),timeline:{kind,schedule:'dated',...milestone}}};
 }
-async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('metro.json'), includePlans=true) {
+async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('metro.json?v=2'), includePlans=true) {
   const [year,month]=todayInDC.split('-').map(Number);
   const fiscalYear=year+Number(month>=10);
   const planned='BudgetYear >= '+fiscalYear+' AND ActualStartDate IS NULL AND ActualCompletionDate IS NULL AND ProjectStatus = 2';
@@ -226,16 +227,6 @@ async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('met
   return {...capital,records,fallback:capital.fallback || paving.fallback || maintenance.fallback};
 }
 
-async function findRequestLayers() {
-  const years = [...new Set([now.getUTCFullYear(),new Date(now.valueOf()-30*86400000).getUTCFullYear()])];
-  try {
-    const data = await query(requestsApi,{f:'json'});
-    const ids = data.layers.filter(l=>years.some(year=>l.name.includes(String(year)))).map(l=>l.id);
-    if (ids.length) return ids;
-  } catch { /* The confirmed 2026 layer is the fallback. */ }
-  return [21];
-}
-
 const projectName = f => String(prop(f).ProjectID || prop(f).name || prop(f).RouteName || '');
 const projectRecord = (f,notes) => prop(f).ProjectID ? {...prop(f),...notes[prop(f).ProjectID]} : prop(f);
 function projectPhase(f) {
@@ -248,10 +239,10 @@ function pavingPhase(p) {
   if (p.ActualStartDate) return 'Underway';
   return p.notice || p.timeline?.schedule==='fiscal' || p.EstimatedCompletionDate || p.EstimatedStartDate ? 'Estimated' : 'Undated';
 }
-async function loadRequestOverview(layers) {
-  const ids=layers || await findRequestLayers();
-  const results=await Promise.all(ids.map(id=>query(requestsApi+id+'/query',statsQuery)));
-  return results.flatMap(r=>r.features.map(f=>({...f.attributes,TOTAL:f.attributes.TOTAL ?? f.attributes.total})));
+async function loadRequestOverview() {
+  const data=await query(requestsApi,statsQuery);
+  if (!Array.isArray(data.features) || data.exceededTransferLimit) throw Error('Incomplete 311 overview');
+  return data.features.map(({attributes:a})=>({...a,TOTAL:Number(a.TOTAL ?? a.total ?? 0)}));
 }
 function summarizeRequests(rows) {
   const total=rows.reduce((sum,r)=>sum+r.TOTAL,0);
