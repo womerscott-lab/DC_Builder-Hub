@@ -32,15 +32,16 @@
     ]
   },
   "Pennsylvania and Potomac Avenues SE Intersection Project": {
-    "current": "The published timeline lists a February 2025 construction start and anticipated completion in December 2026.",
-    "update": "DDOT’s project page provides construction updates for the redesigned intersection.",
-    "milestones": [
-      {
-        "through": "2026-12-31",
-        "period": "December 2026",
-        "title": "Anticipated completion"
-      }
-    ]
+    "original": "Earlier project page listed construction beginning February 2025 and anticipated completion December 2026.",
+    "current": "DDOT announced completion on December 17, 2026.",
+    "update": "The redesigned intersection includes new pedestrian access, a bus area and an oval park. The public DDOT announcement confirms completion; contract closeout and final expenditure have not been independently verified.",
+    "cost": "$14 million project figure reported by DDOT at completion (not audited actual expenditure).",
+    "funding": "Local District funding, according to DDOT.",
+    "fundingReference": "https://ddot.dc.gov/release/ddot-announces-completion-pennsylvania-and-potomac-avenues-se-intersection-improvement",
+    "reference": "https://ddot.dc.gov/release/ddot-announces-completion-pennsylvania-and-potomac-avenues-se-intersection-improvement",
+    "phase": "Completed",
+    "phaseVerified": "2026-12-17",
+    "milestones": []
   },
   "H Street NE Bridge Rehabilitation": {
     "cost": "$121.995 million estimated full funding cost for District project 100498.",
@@ -71,7 +72,10 @@
     "cost": "$101.188 million estimated full funding cost for District project 100535.",
     "budget": "$8.5 million in new FY 2027 District funding for design.",
     "funding": "District bonds, pay-as-you-go funding, utility financing, and private contributions.",
-    "fundingReference": "https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=386"
+    "fundingReference": "https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=386",
+    "current": "DDOT’s procurement forecast lists construction and construction-management solicitations for the fourth quarter of 2026.",
+    "update": "Checked December 23: the official forecast identifies procurement, not construction commencement or award.",
+    "reference": "https://ddot.dc.gov/page/project-forecasting"
   },
   "Shepherd Branch Trail": {
     "delay": "DDOT says it placed the project on hold in 2020 to acquire the land the trail needs.",
@@ -325,6 +329,19 @@
         "through": "2029-12-31",
         "period": "2029",
         "title": "Targeted construction"
+      }
+    ]
+  },
+  "Rumsey Aquatic Center": {
+    "current": "DGS projects an early 2028 end date. DPR lists a December 1, 2026 construction start and a TBD finish; the agency listings disagree on the phase.",
+    "update": "As reviewed December 23, DPR’s inventory says Construction while DGS’s project page says Planning/Design. No dated demolition or construction-start confirmation was verified.",
+    "cost": "$44.5 million current budget in both DGS and DPR records.",
+    "reference": "https://dgs.dc.gov/page/rumsey-aquatic-center",
+    "milestones": [
+      {
+        "through": "2028-03-31",
+        "period": "Early 2028",
+        "title": "DGS published project end target (not a confirmed reopening)"
       }
     ]
   }

@@ -56,11 +56,16 @@
         "Project_Group": "H Street NE and Benning Road NE",
         "cost": "$5 million appropriated for Phase 1 preliminary design. The published schedule calls for identifying final design and construction funding in spring 2027.",
         "current": "Preferred concept and preliminary design in winter 2027, with construction planned from summer 2028 through spring 2030.",
-        "update": "December 17 update: WMATA extended the public comment period without announcing a new deadline. The online survey is down; send Gold Line feedback to communityengagement@wmata.com. Check WMATA’s project page for the latest instructions.",
+        "update": "WMATA’s December 22 update extended the public comment deadline to December 24, 2026 at 11:59 p.m. Eastern. The project page links to the survey and provides communityengagement@wmata.com if the form does not work.",
         "url": "https://www.wmata.com/goldline",
         "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf",
         "newsletter": "https://www.charlesallenward6.com/ward_6_update_november_28_2026",
         "milestones": [
+          {
+            "through": "2026-12-24",
+            "period": "December 24, 2026",
+            "title": "Public comment deadline, 11:59 p.m. Eastern"
+          },
           {
             "through": "2027-03-31",
             "period": "Jan–Mar 2027",

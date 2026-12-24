@@ -13,6 +13,7 @@ const phaseGroups = [
   ['Permitting or permitted',['Permitting','Permitted'],'#e5213c'],
   ['Construction',['Construction'],'#d66718'],
   ['Substantial completion or close-out',['Substantial completion','Close-out'],'#d2a32d'],
+  ['Completed',['Completed'],'#10634f'],
   ['Paused',['Paused'],'#ad2034']
 ];
 

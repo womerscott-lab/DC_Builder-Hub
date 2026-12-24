@@ -149,7 +149,11 @@ async function loadCapital(scope='all') {
     scope==='capital'?empty:loadRoadways(),get('wards.json').catch(()=>({features:[]})),
     scope==='all' || scope==='infrastructure'?get('infrastructure-projects.json'):{features:[]}
   ]);
-  const records=roadways.records.filter(f=>prop(f).ProjectID?.trim()).map(classifyRoadway)
+  const records=roadways.records.filter(f=>prop(f).ProjectID?.trim()).map(classifyRoadway).map(f=>{
+    const p=prop(f), note=notes[p.ProjectID];
+    if (note?.phase && Math.max(p.EditDate || 0,p.EditDate_1 || 0)<Date.parse(note.phaseVerified)+86400000) p.Project_Status=note.phase;
+    return f;
+  })
     .filter(f=>scope==='all' || prop(f).category===scope);
   // The parks project has a manually sourced DGS budget and newsletter entry.
   const townCenter=community.features.find(f=>prop(f).ProjectID==='Southwest Town Center Parks renovation');
@@ -257,7 +261,10 @@ async function loadCurrentPaving() {
   const byId=new Map(result.records.map(f=>[prop(f).ObjectID,f]));
   weekly.forEach(f=>{
     const existing=byId.get(prop(f).ObjectID);
-    if (existing) prop(existing).notice=prop(f).notice;
+    if (existing) {
+      prop(existing).notice=prop(f).notice;
+      if (!prop(existing).Ward && prop(f).Ward) prop(existing).Ward=prop(f).Ward;
+    }
     else result.records.push(f);
   });
   const recent=f=>prop(f).ActualCompletionDate || prop(f).ActualStartDate || Date.parse(prop(f).notice?.fromDate) || 0;

@@ -24,11 +24,11 @@ const colors = {
 };
 const categoryColors = {capital:'#10634f', roadways:'#2b6477', infrastructure:'#a04e24', pavement:colors.Estimated, metro:colors.Metro};
 const projectViews = new Set(['capital','roadways','infrastructure']);
-const phaseOptions = ['Planning','Design','Permitting','Permitted','Construction','Substantial completion','Close-out','Paused','Unspecified'];
+const phaseOptions = ['Planning','Design','Permitting','Permitted','Construction','Substantial completion','Close-out','Completed','Paused','Unspecified'];
 const phaseLegend = [
   ['Planning',colors.Planning], ['Design',colors.Design], ['Permitting / permitted',colors.Permitting],
   ['Construction',colors.Construction], ['Substantial completion / close-out',colors['Substantial completion']],
-  ['Paused',colors.Paused,true]
+  ['Completed',colors.Completed], ['Paused',colors.Paused,true]
 ];
 const map = L.map('map', {scrollWheelZoom:false, zoomSnap:0.5, minZoom:10, maxZoom:18});
 const dc = [[38.791,-77.129],[38.998,-76.900]];
