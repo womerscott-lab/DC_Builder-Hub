@@ -4,7 +4,7 @@ const byId = id => document.getElementById(id);
 const setText = (id,text) => { byId(id).textContent=text; };
 
 const projects = loadCapital();
-const metro = get('metro.json');
+const metro = get('metro.json?v=3');
 const snapshots = new Set();
 const failed = new Set();
 const phaseGroups = [

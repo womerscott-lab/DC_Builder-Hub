@@ -631,7 +631,7 @@ async function switchView(next, text='', phase='', timeline={}) {
       result=await loadCurrentPaving();
     } else if (view==='upcoming') {
       result=await loadTimeline();
-    } else result={records:(await get('metro.json?v=2')).features};
+    } else result={records:(await get('metro.json?v=3')).features};
     if (!isCurrent()) return;
     features=result.records;
     snapshot=Boolean(result.fallback);

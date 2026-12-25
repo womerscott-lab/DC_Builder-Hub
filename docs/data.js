@@ -68,9 +68,9 @@ const noticeKey = f => {
     'notice:'+ [p.RouteName,p.FromStreet,p.ToStreet,p.Ward].map(v=>String(v||'').trim().toUpperCase()).join('|');
 };
 async function loadWeeklyPaving(includeHistory=false) {
-  const current=await get('weekly-paving.json').catch(()=>null);
-  const archive=includeHistory ? await get('weekly-paving-archive.json').catch(()=>[]) : [];
-  const notices=new Map([...archive,current].filter(Boolean).map(d=>[d.fromDate+'|'+d.through,d]));
+  const current=await get('weekly-paving.json?v=20261225').catch(()=>null);
+  const archive=includeHistory ? await get('weekly-paving-archive.json?v=20261225').catch(()=>[]) : [];
+  const notices=new Map([current,...archive].filter(Boolean).map(d=>[d.fromDate+'|'+d.through,d]));
   return [...notices.values()].filter(d=>includeHistory || (todayInDC>=d.fromDate && todayInDC<=d.through)).flatMap(data=>data.features.map(f=>{
     const p=prop(f);
     return {...f,properties:{
@@ -150,7 +150,7 @@ async function loadRoadways() {
 async function loadCapital(scope='all') {
   const empty={records:[],fallback:false};
   const [notes,community,dpr,roadways,wards,infrastructure]=await Promise.all([
-    get('project-notes.json').catch(()=>({})),get('community-projects.json').catch(()=>({features:[]})),
+    get('project-notes.json?v=20261225').catch(()=>({})),get('community-projects.json?v=20261225').catch(()=>({features:[]})),
     scope==='all' || scope==='capital'?loadDpr():empty,
     scope==='capital'?empty:loadRoadways(),get('wards.json').catch(()=>({features:[]})),
     scope==='all' || scope==='infrastructure'?get('infrastructure-projects.json'):{features:[]}
@@ -179,7 +179,7 @@ async function loadCapital(scope='all') {
     || String(prop(a).ProjectID).localeCompare(prop(b).ProjectID));
   return {records,notes,wards:wards.features,fallback:roadways.fallback || dpr.fallback};
 }
-async function loadFunding(projectsPromise=loadCapital(), metroPromise=get('metro.json?v=2')) {
+async function loadFunding(projectsPromise=loadCapital(), metroPromise=get('metro.json?v=3')) {
   const [projects,metro]=await Promise.all([projectsPromise,metroPromise]);
   const records=[...projects.records,...metro.features.map(f=>withCategory(f,'metro'))].filter(f=>{
     const {cost,funding}=projectRecord(f,projects.notes);
@@ -192,7 +192,7 @@ async function loadFunding(projectsPromise=loadCapital(), metroPromise=get('metr
 function timelineEntry(f, kind, milestone) {
   return {...f,properties:{...prop(f),timeline:{kind,schedule:'dated',...milestone}}};
 }
-async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('metro.json?v=2'), includePlans=true) {
+async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('metro.json?v=3'), includePlans=true) {
   const [year,month]=todayInDC.split('-').map(Number);
   const fiscalYear=year+Number(month>=10);
   const planned='BudgetYear >= '+fiscalYear+' AND ActualStartDate IS NULL AND ActualCompletionDate IS NULL AND ProjectStatus = 2';
