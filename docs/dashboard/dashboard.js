@@ -98,7 +98,7 @@ Promise.all([
   display(loadTimeline(projects,metro,false), 'milestones', result=>showMilestones(result.records),
     ()=>setText('next-milestones','Milestones are temporarily unavailable.')),
   display(loadCurrentPaving(), 'paving', result=>{
-    const phases=result.records.map(f=>pavingPhase(prop(f)));
+    const phases=result.records.filter(f=>f.geometry).map(f=>pavingPhase(prop(f)));
     setText('paving-count',number(phases.length)+' mapped segments · '+number(phases.filter(phase=>phase==='Completed').length)+' completed · '+number(phases.filter(phase=>phase==='Underway').length)+' underway');
   },()=>setText('paving-count','Paving totals are temporarily unavailable.')),
   display(loadFunding(projects,metro), 'funding', result=>{

@@ -1,9 +1,9 @@
 {
   "Theodore Roosevelt Bridge Rehabilitation": {
     "current": "DDOT lists anticipated completion in spring 2028.",
-    "update": "The rehabilitation project page publishes phase information and construction notices.",
+    "update": "DDOT’s FY 2026 accountability report records 55% completion at fiscal year-end (September 30, 2026); it does not restate the measurement basis. Current progress and actual spending remain unverified.",
     "cost": "$130 million estimated in one DDOT ProTrack record for the bridge. The current total and actual spending were not verified.",
-    "reference": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Plans_Projects_Study_WebMercator/MapServer/138",
+    "reference": "https://oca.dc.gov/sites/default/files/dc/sites/oca/documents/FY26%20PAR%20-%20DDOT.pdf#page=17",
     "milestones": [
       {
         "through": "2028-06-30",
@@ -48,34 +48,38 @@
     "budget": "The District’s FY 2027–2032 plan lists $71 million in new allotments for project 100498, scheduled for FY 2028 ($61 million) and FY 2029 ($10 million).",
     "funding": "District bonds and federal transportation funding. New allotments in the six-year plan are listed under District bonds.",
     "fundingReference": "https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=383",
-    "current": "DDOT lists an anticipated construction contract award in the first quarter of 2027 and project completion in 2033.",
-    "update": "DDOT’s bridge schedule lists a design contract target for the fourth quarter of 2026. The bridge project is separate from roadway resurfacing at 3rd and 4th Streets NE.",
+    "current": "DDOT’s earlier schedule targeted completion in 2033; the November design-services RFQ is open as of December 25. The previously forecast Q1 2027 construction award is not verified.",
+    "update": "DC PASS lists DCKA-2027-Q-0018 for design engineering services, not a construction bid or contract award. Design consultant selection has not been confirmed.",
     "milestones": [
-      {
-        "through": "2026-12-31",
-        "period": "Oct–Dec 2026",
-        "title": "Anticipated design contract"
-      },
-      {
-        "through": "2027-03-31",
-        "period": "Jan–Mar 2027",
-        "title": "Anticipated construction contract award"
-      },
       {
         "through": "2033-12-31",
         "period": "2033",
         "title": "Targeted project completion"
       }
-    ]
+    ],
+    "reference": "https://contracts.ocp.dc.gov/solicitations/search/"
   },
   "11th Street Bridge Park": {
     "cost": "$101.188 million estimated full funding cost for District project 100535.",
     "budget": "$8.5 million in new FY 2027 District funding for design.",
     "funding": "District bonds, pay-as-you-go funding, utility financing, and private contributions.",
     "fundingReference": "https://app.box.com/shared/static/z6vymdvzl84xslc4xo29zzmto5837tki.pdf#page=386",
-    "current": "DDOT’s procurement forecast lists construction and construction-management solicitations for the fourth quarter of 2026.",
-    "update": "Checked December 23: the official forecast identifies procurement, not construction commencement or award.",
-    "reference": "https://ddot.dc.gov/page/project-forecasting"
+    "current": "DDOT opened construction procurement in December 2026. The project sponsor forecasts spring 2027 groundbreaking and a late 2029 opening; these are not contractual dates.",
+    "update": "DC PASS lists construction solicitation DCKA-2027-B-0023 as open on December 25. Current addenda and closing time were not independently verified. No award or mobilization verified.",
+    "reference": "https://dtap.ddot.dc.gov/Project/SolicitationLocationsDetail/eUN3WW1lanFLZnM90?solNum=ayt5RytKZGlVSTIxb3JqUmJnT2NGVTF0aE92NFZZdlE1",
+    "newsletter": "https://www.hillrag.com/2026/12/22/ddot-seeks-builder-for-11th-street-bridge-park/",
+    "milestones": [
+      {
+        "through": "2027-06-30",
+        "period": "Spring 2027",
+        "title": "Sponsor forecast: groundbreaking (not awarded)"
+      },
+      {
+        "through": "2029-12-31",
+        "period": "Late 2029",
+        "title": "Sponsor forecast: park opening"
+      }
+    ]
   },
   "Shepherd Branch Trail": {
     "delay": "DDOT says it placed the project on hold in 2020 to acquire the land the trail needs.",
@@ -334,7 +338,7 @@
   },
   "Rumsey Aquatic Center": {
     "current": "DGS projects an early 2028 end date. DPR lists a December 1, 2026 construction start and a TBD finish; the agency listings disagree on the phase.",
-    "update": "As reviewed December 23, DPR’s inventory says Construction while DGS’s project page says Planning/Design. No dated demolition or construction-start confirmation was verified.",
+    "update": "As reviewed December 23, DPR’s inventory says Construction while DGS’s project page says Planning/Design. No dated demolition or construction-start confirmation was verified. DPW confirms Eastern Market food-scrap collection moved to Eastern Market Metro Park on December 5 because of the renovation; this does not verify demolition or permit issuance.",
     "cost": "$44.5 million current budget in both DGS and DPR records.",
     "reference": "https://dgs.dc.gov/page/rumsey-aquatic-center",
     "milestones": [
@@ -343,6 +347,7 @@
         "period": "Early 2028",
         "title": "DGS published project end target (not a confirmed reopening)"
       }
-    ]
+    ],
+    "newsletter": "https://zerowaste.dc.gov/am/service/food-waste-drop"
   }
 }

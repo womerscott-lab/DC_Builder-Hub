@@ -16,25 +16,25 @@
         "Ward": "7",
         "Project_Group": "RFK Campus transit",
         "cost": "$300 million appropriated by DC over four fiscal years, including up to $10 million for preliminary design.",
-        "current": "Final design is scheduled to start in summer 2027. Construction is planned from summer 2028 through spring 2030.",
-        "update": "WMATA’s November 25, 2026 update says preliminary design began in August 2026. The station expansion aims to improve capacity and accessibility.",
+        "current": "30% design is being developed. WMATA forecasts advertising a design-build RFP in late spring 2027 and award in late fall 2027, targeting spring 2030 completion.",
+        "update": "WMATA’s November 25 FAQ describes the $300M District design and construction authorization. Award and construction are not yet verified.",
         "url": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-.html",
-        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf",
+        "reference": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-/rfk-campus-faq.html",
         "milestones": [
           {
-            "through": "2027-09-30",
-            "period": "Jul–Sep 2027",
-            "title": "Scheduled start of final design"
+            "through": "2027-06-30",
+            "period": "Late spring 2027",
+            "title": "Forecast design-build solicitation"
           },
           {
-            "through": "2028-09-30",
-            "period": "Jul–Sep 2028",
-            "title": "Planned construction start"
+            "through": "2027-12-31",
+            "period": "Late fall 2027",
+            "title": "Forecast design-build award"
           },
           {
             "through": "2030-06-30",
-            "period": "Apr–Jun 2030",
-            "title": "Targeted construction completion"
+            "period": "Spring 2030",
+            "title": "Targeted completion"
           }
         ],
         "funding": "District of Columbia appropriations across four fiscal years.",
@@ -54,18 +54,13 @@
         "name": "Gold Line bus rapid transit",
         "status": "Planning",
         "Project_Group": "H Street NE and Benning Road NE",
-        "cost": "$5 million appropriated for Phase 1 preliminary design. The published schedule calls for identifying final design and construction funding in spring 2027.",
-        "current": "Preferred concept and preliminary design in winter 2027, with construction planned from summer 2028 through spring 2030.",
-        "update": "WMATA’s December 22 update extended the public comment deadline to December 24, 2026 at 11:59 p.m. Eastern. The project page links to the survey and provides communityengagement@wmata.com if the form does not work.",
+        "cost": "Approximately $83M Phase 1 estimate including $5M funded for planning and 30% design; no additional funding confirmed.",
+        "current": "Preferred concept and preliminary design in early 2027; construction forecast for summer 2028 depends on additional funding identified by April 2027.",
+        "update": "WMATA’s extended public comment window ended December 24 at 11:59 p.m. Eastern; no further extension was posted when checked December 25.",
         "url": "https://www.wmata.com/goldline",
-        "reference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf",
+        "reference": "https://www.wmata.com/initiatives/plans-and-projects/rfk-stadium-armory-transit-and-site-redevelopment-study-/gold-line-bus-rapid-transit/gold-line-faq.html",
         "newsletter": "https://www.charlesallenward6.com/ward_6_update_november_28_2026",
         "milestones": [
-          {
-            "through": "2026-12-24",
-            "period": "December 24, 2026",
-            "title": "Public comment deadline, 11:59 p.m. Eastern"
-          },
           {
             "through": "2027-03-31",
             "period": "Jan–Mar 2027",
@@ -102,7 +97,7 @@
             "title": "Targeted start of bus service"
           }
         ],
-        "funding": "District of Columbia appropriations fund preliminary design. WMATA lists final design and construction funding as a later milestone.",
+        "funding": "District funding of $5M for planning and 30% design; further funding not confirmed.",
         "fundingReference": "https://www.wmata.com/content/dam/wmata-com/board-affairs/meeting-materials/2026/2026-07-30---special-board-meeting/3%20Reimbursable%20Agreements%20for%20RFK%20Campus%20Transit%20Improvements%20and%20Gold%20Line%20BRT%20Phase%201%20FINALIZED.pdf"
       }
     },

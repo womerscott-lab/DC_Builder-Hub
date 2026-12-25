@@ -62,17 +62,23 @@ async function loadPaving(where, file) {
   try { return {records:await livePaving(where),fallback:false}; }
   catch { return {records:(await get(file)).features,fallback:true}; }
 }
-async function loadWeeklyPaving() {
-  const data=await get('weekly-paving.json').catch(()=>null);
-  if (!data || todayInDC<data.fromDate || todayInDC>data.through) return [];
-  return data.features.map(f=>{
+const noticeKey = f => {
+  const p=prop(f);
+  return p.ObjectID != null ? 'pavedc:'+p.ObjectID :
+    'notice:'+ [p.RouteName,p.FromStreet,p.ToStreet,p.Ward].map(v=>String(v||'').trim().toUpperCase()).join('|');
+};
+async function loadWeeklyPaving(includeHistory=false) {
+  const current=await get('weekly-paving.json').catch(()=>null);
+  const archive=includeHistory ? await get('weekly-paving-archive.json').catch(()=>[]) : [];
+  const notices=new Map([...archive,current].filter(Boolean).map(d=>[d.fromDate+'|'+d.through,d]));
+  return [...notices.values()].filter(d=>includeHistory || (todayInDC>=d.fromDate && todayInDC<=d.through)).flatMap(data=>data.features.map(f=>{
     const p=prop(f);
     return {...f,properties:{
       ObjectID:p.ObjectID,RouteName:p.RouteName,FromStreet:p.FromStreet,ToStreet:p.ToStreet,Ward:p.Ward,
       ProjectName:'Roadway restoration in DDOT’s weekly update',
       notice:{fromDate:data.fromDate,through:data.through}
     }};
-  });
+  }));
 }
 const dprFields = 'OBJECTID,PROJECT,ADDRESS,WARD,CURRENT_STATUS,TOTAL_BUDGET,CONSTRUCTION_START,CONSTRUCTION_FINAL,FUNDING_SOURCE_PROJECT,GIS_LAST_MOD_DTTM';
 const monthFormat = new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -211,7 +217,7 @@ async function loadTimeline(projectsPromise=loadCapital(), metroPromise=get('met
   };
   capital.records.forEach(f=>add(f,prop(f).category,capital.notes[prop(f).ProjectID]?.milestones || prop(f).milestones));
   metro.features.forEach(f=>add(f,'metro',prop(f).milestones));
-  const noticeIds=new Set(weekly.map(f=>prop(f).ObjectID));
+  const noticeIds=new Set(weekly.filter(f=>prop(f).ObjectID!=null).map(f=>prop(f).ObjectID));
   weekly.forEach(f=>{
     const notice=prop(f).notice;
     const start=Date.parse(notice.fromDate), end=Date.parse(notice.through);
@@ -256,16 +262,17 @@ function summarizeRequests(rows) {
 }
 
 async function loadCurrentPaving() {
-  const [paving,weekly]=await Promise.all([loadPaving(pavingWhere,'pavement.json'),loadWeeklyPaving()]);
+  const [paving,weekly]=await Promise.all([loadPaving(pavingWhere,'pavement.json'),loadWeeklyPaving(true)]);
   const result=paving;
-  const byId=new Map(result.records.map(f=>[prop(f).ObjectID,f]));
+  const byId=new Map(result.records.map(f=>[noticeKey(f),f]));
   weekly.forEach(f=>{
-    const existing=byId.get(prop(f).ObjectID);
+    const key=noticeKey(f), existing=byId.get(key);
     if (existing) {
-      prop(existing).notice=prop(f).notice;
+      prop(existing).notices=[...(prop(existing).notices || (prop(existing).notice?[prop(existing).notice]:[])),prop(f).notice];
+      prop(existing).notice=prop(existing).notices.at(-1);
       if (!prop(existing).Ward && prop(f).Ward) prop(existing).Ward=prop(f).Ward;
     }
-    else result.records.push(f);
+    else { result.records.push(f); byId.set(key,f); }
   });
   const recent=f=>prop(f).ActualCompletionDate || prop(f).ActualStartDate || Date.parse(prop(f).notice?.fromDate) || 0;
   result.records.sort((a,b)=>recent(b)-recent(a));

@@ -109,6 +109,9 @@ const wardName = value => value && (/^\d+$/.test(value) ? 'Ward '+value : value)
 const wardMatch = (value, wanted) => !wanted || (String(value).match(/\d+/g)||[]).includes(wanted);
 const recordView = f => prop(f).timeline?.kind || prop(f).category || view;
 const projectDetails = (f, notes=detailByName) => projectRecord(f,notes);
+const noticeMonths = p => (p.notices || (p.notice ? [p.notice] : [])).flatMap(n=>{
+  const months=[]; for(let d=new Date(n.fromDate.slice(0,7)+"-01T00:00:00Z");d.toISOString().slice(0,7)<=n.through.slice(0,7);d.setUTCMonth(d.getUTCMonth()+1)) months.push(d.toISOString().slice(0,7)); return months;
+});
 const pavementDate = p => p.ActualCompletionDate || p.ActualStartDate || Date.parse(p.notice?.fromDate) || p.EstimatedCompletionDate || p.EstimatedStartDate;
 const streetName = value => String(value || '').toLowerCase()
   .replace(/\b(st|ave|rd|blvd|pl)\b/g, word => ({st:'street',ave:'avenue',rd:'road',blvd:'boulevard',pl:'place'}[word]))
@@ -142,7 +145,7 @@ function subtitle(f) {
     return [funding,cost].filter(Boolean).join(' · ');
   }
   if (kind==='requests') return [p.STREETADDRESS, date(p.ADDDATE)].filter(Boolean).join(' · ');
-  if (kind==='pavement') return [pavingLocation(p), p.timeline?.title || date(pavementDate(p))].filter(Boolean).join(' · ');
+  if (kind==='pavement') return [pavingLocation(p), p.timeline?.title || date(pavementDate(p)), !f.geometry ? 'List only · geometry not verified' : ''].filter(Boolean).join(' · ');
   if (p.timeline) return [p.timeline.title, wardName(p.Ward), p.Project_Group].filter(Boolean).join(' · ');
   return [infrastructureLabel(f),wardName(p.Ward),p.Project_Group].filter(Boolean).join(' · ');
 }
@@ -216,6 +219,7 @@ function makeFilters() {
     features.forEach(f => {
       const key = monthKey(pavementDate(prop(f)));
       if (key) months.add(key);
+      noticeMonths(prop(f)).forEach(m=>months.add(m));
     });
     second = '<select id="month" aria-label="Paving month">'+[['all','All plan segments'],...[...months].sort().map(m=>[m,new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T12:00:00Z'))]),['undated','No published month']].map(([v,l])=>'<option value="'+v+'"'+(v===filters.month?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   }
@@ -310,7 +314,8 @@ function detail(f) {
     const fiscalPlan=p.timeline?.schedule==='fiscal';
     const estimated=value=>fiscalPlan && value<Date.parse(todayInDC)?'':date(value);
     fields = [['Work',p.ProjectName],['Status',fiscalPlan?'Planned':status(f)],['Location',pavingLocation(p)],['Estimated start',estimated(p.EstimatedStartDate)],['Estimated completion',estimated(p.EstimatedCompletionDate)],['Actual start',date(p.ActualStartDate)],['Actual completion',date(p.ActualCompletionDate)]];
-    if (p.notice) fields.splice(3,0,['Published work window',date(Date.parse(p.notice.fromDate))+' to '+date(Date.parse(p.notice.through))+' · Weather permitting']);
+    if (p.notice) fields.splice(3,0,['Published work window(s)',(p.notices || [p.notice]).map(n=>date(Date.parse(n.fromDate))+' to '+date(Date.parse(n.through))).join('; ')+' · Weather permitting; not confirmation of completion']);
+    if (!f.geometry) fields.splice(3,0,['Map location','List only · geometry not verified']);
     url = p.notice ? source.weekly : source.pavement;
   }
   if (p.timeline) fields.unshift(['Timeline',p.timeline.period+' · '+p.timeline.title]);
@@ -341,6 +346,7 @@ function bindPavingDetails(f, line) {
   line.bindPopup(()=>popup(f));
 }
 function drawPaving(records) {
+  records=records.filter(f=>f.geometry);
   L.geoJSON(records, {style:{color:'#fff',weight:10,interactive:false}}).addTo(layer);
   L.geoJSON(records, {
     style:{weight:28,opacity:0,className:'paving-hit'},
@@ -473,7 +479,7 @@ function redraw() {
     if (view==='upcoming' && (!matchesTimelineFilters(f) || (filters.period && p.timeline.period!==filters.period))) return false;
     if (view==='pavement' && filters.month!=='all') {
       const month=monthKey(pavementDate(p));
-      return filters.month==='undated' ? !month : month===filters.month;
+      return filters.month==='undated' ? !month : month===filters.month || noticeMonths(p).includes(filters.month);
     }
     return true;
   });
@@ -485,7 +491,7 @@ function redraw() {
   }
   const mapped = view==='upcoming' ? [...new Map(visible.map(f=>{
     const p=prop(f);
-    return [[recordView(f),p.OBJECTID || p.ObjectID || name(f)].join(':'),f];
+    return [[recordView(f),p.OBJECTID || (recordView(f)==='pavement'?noticeKey(f):p.ObjectID || name(f))].join(':'),f];
   })).values()] : visible;
   if (view==='pavement') {
     drawPaving(visible);
